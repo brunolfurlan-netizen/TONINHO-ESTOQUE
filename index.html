@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Sistema de Contagem de Estoque</title>
+    
+    <!-- Tailwind CSS para estilização responsiva e moderna -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome para ícones intuitivos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Fonte Inter do Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- jsPDF e jsPDF-AutoTable para geração de PDF profissional em formato de tabela -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Previne zoom automático no iOS/Android ao focar inputs (font-size >= 16px no mobile) */
+        @media (max-width: 767px) {
+            input[type="text"],
+            input[type="number"],
+            input[type="date"] {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Oculta barra de rolagem mantendo funcionalidade touch nas abas */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Animações da Splash Screen */
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 25px rgba(59, 130, 246, 0.35), 0 10px 30px rgba(15, 23, 42, 0.4);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 45px rgba(96, 165, 250, 0.65), 0 15px 35px rgba(15, 23, 42, 0.5);
+                transform: scale(1.03);
+            }
+        }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .splash-logo-card {
+            animation: pulseGlow 2.6s infinite ease-in-out, floatLogo 3.2s infinite ease-in-out;
+        }
+
+        .splash-exit {
+            opacity: 0;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
+
+        /* Animação suave para notificações */
+        @keyframes slideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ===================================================================== -->
+    <!-- SPLASH SCREEN COM LOGO.PNG (E FALLBACK INTELIGENTE)                   -->
+    <!-- ===================================================================== -->
+    <div id="splash-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex flex-col items-center justify-center p-6 transition-all duration-700 ease-out">
+        <!-- Efeitos decorativos de fundo -->
+        <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-72 h-72 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center max-w-sm w-full text-center">
+            <!-- Container da Logo.png -->
+            <div class="splash-logo-card w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white/95 backdrop-blur-md p-4 flex items-center justify-center border border-white/20 mb-7 overflow-hidden">
+                <img id="splash-logo-img" src="logo.png" alt="Logo da Loja" class="w-full h-full object-contain">
+                <div id="splash-logo-fallback" class="hidden flex-col items-center justify-center text-blue-600">
+                    <i class="fa-solid fa-boxes-stacked text-4xl mb-1"></i>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Estoque</span>
+                </div>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-1.5">
+                Controle de Estoque
+            </h1>
+            <p id="splash-status-text" class="text-sm text-blue-200/80 font-medium mb-6">
+                Conectando ao banco de dados...
+            </p>
+
+            <!-- Barra de Progresso Fluida -->
+            <div class="w-full max-w-[240px] h-2 bg-slate-800/90 rounded-full overflow-hidden p-0.5 border border-slate-700/60">
+                <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 20%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de Notificação (Toast) -->
+    <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal Personalizado (Substitui confirm/alert nativos) -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 transform transition-all border border-slate-100">
+            <div class="flex items-center gap-3 mb-3">
+                <div id="modal-icon-bg" class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                    <i id="modal-icon" class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-900">Confirmar Ação</h3>
+            </div>
+            <p id="modal-message" class="text-slate-600 text-sm mb-5 leading-relaxed">Tem certeza que deseja continuar?</p>
+            
+            <!-- Campo opcional de input para renomear marca -->
+            <div id="modal-input-container" class="mb-5 hidden">
+                <input type="text" id="modal-input" class="w-full px-3.5 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-base font-medium" placeholder="Digite o novo nome...">
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5">
+                <button id="modal-cancel-btn" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 sm:bg-transparent hover:bg-slate-100 transition-colors">
+                    Cancelar
+                </button>
+                <button id="modal-confirm-btn" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-colors">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabeçalho Principal (Mobile-First Compacto e Empilhável) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
+                
+                <!-- Área da Logo (puxada de logo.jpg / logo.png) e Identificação da Loja -->
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <!-- Container da Logo da Loja -->
+                    <div class="w-16 h-14 sm:w-24 sm:h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 p-1 shadow-inner">
+                        <img id="header-logo-img" src="logo.png" alt="Logo da Loja" class="w-full h-full object-contain">
+                        <div id="header-logo-fallback" class="hidden text-center text-blue-600">
+                            <i class="fa-solid fa-store text-xl"></i>
+                        </div>
+                    </div>
+
+                    <!-- Nome da Loja, Data e Status Firebase -->
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="store-name" value="Estoque Toninho" 
+                                class="text-lg sm:text-2xl font-extrabold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-600 focus:outline-none py-0.5 w-full sm:w-72 truncate transition-colors"
+                                placeholder="Nome da sua Loja">
+                            <i class="fa-solid fa-pen text-slate-400 text-xs shrink-0 pointer-events-none"></i>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-1 text-xs sm:text-sm text-slate-500">
+                            <div class="flex items-center gap-1.5">
+                                <i class="fa-regular fa-calendar text-blue-600"></i>
+                                <input type="date" id="count-date" class="bg-slate-100 text-slate-700 font-semibold px-2 py-1 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500 text-xs sm:text-sm">
+                            </div>
+                            <span id="firebase-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                Conectando...
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões Globais de Ação (Tamanho de toque >= 44px no mobile) -->
+                <div class="flex items-center gap-2 w-full lg:w-auto">
+                    <button onclick="generateAllBrandsPDF()" class="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all text-xs sm:text-sm cursor-pointer">
+                        <i class="fa-solid fa-file-pdf text-red-400 text-base"></i>
+                        <span>PDF Geral (Todas as Marcas)</span>
+                    </button>
+
+                    <!-- Menu de Ferramentas / Backup -->
+                    <div class="relative shrink-0" id="tools-dropdown-wrapper">
+                        <button onclick="toggleToolsMenu()" class="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center transition-colors" title="Mais opções">
+                            <i class="fa-solid fa-ellipsis-vertical text-base"></i>
+                        </button>
+                        <div id="tools-menu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-40 text-sm">
+                            <button onclick="exportBackupJSON()" class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 text-slate-700 font-medium">
+                                <i class="fa-solid fa-download text-blue-600 w-4"></i> Exportar Backup (.json)
+                            </button>
+                            <label class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 text-slate-700 font-medium cursor-pointer">
+                                <i class="fa-solid fa-upload text-emerald-600 w-4"></i> Importar Backup (.json)
+                                <input type="file" id="import-json" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                            </label>
+                            <hr class="my-1 border-slate-100">
+                            <button onclick="confirmClearAllQuantities()" class="w-full text-left px-4 py-3 hover:bg-amber-50 flex items-center gap-3 text-amber-700 font-medium">
+                                <i class="fa-solid fa-eraser w-4"></i> Zerar Quantidades
+                            </button>
+                            <button onclick="confirmResetSystem()" class="w-full text-left px-4 py-3 hover:bg-red-50 flex items-center gap-3 text-red-600 font-medium">
+                                <i class="fa-solid fa-trash-can w-4"></i> Limpar Tudo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+        
+        <!-- Barra de Gerenciamento de Marcas -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 mb-4 sm:mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+                <div>
+                    <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                        <i class="fa-solid fa-tags text-blue-600"></i>
+                        Marcas / Páginas do Estoque
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Cada marca gera uma página separada no PDF completo.</p>
+                </div>
+
+                <!-- Formulário para Adicionar Nova Marca (Mobile-friendly) -->
+                <form onsubmit="handleAddBrand(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+                    <input type="text" id="new-brand-input" placeholder="Nova marca (ex: Nike, Samsung)..." 
+                        class="flex-1 md:w-64 min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                    <button type="submit" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Nova Marca</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Navegação por Abas das Marcas com Rolagem Horizontal Touch-Friendly -->
+            <div class="pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="brands-tabs-container">
+                <!-- Abas renderizadas via JS -->
+            </div>
+        </div>
+
+        <!-- Área de Exibição da Marca Ativa (ou Todas) -->
+        <div id="brand-workspace" class="space-y-6">
+            <!-- Conteúdo da marca (Cards no mobile / Tabela no desktop) renderizado via JS -->
+        </div>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2 text-center sm:text-left">
+            <p>Sistema de Contagem de Estoque • Sincronizado em tempo real com Firebase.</p>
+            <p id="global-summary-footer" class="font-semibold text-slate-700"></p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPT PRINCIPAL (FIREBASE SDK + LÓGICA RESPONSIVA + GERADOR PDF)     -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        // Configuração do Firebase fornecida pelo usuário
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSqfhOCIolYcv1cDjQ_Lkcb-wSJEBPT6c",
+            authDomain: "estoque-toninho.firebaseapp.com",
+            databaseURL: "https://estoque-toninho-default-rtdb.firebaseio.com",
+            projectId: "estoque-toninho",
+            storageBucket: "estoque-toninho.firebasestorage.app",
+            messagingSenderId: "275351012958",
+            appId: "1:275351012958:web:3a7f6101ce0ee69ef456cf",
+            measurementId: "G-BYFNCQGN8B"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const estoqueRef = ref(db, 'sistema_estoque_v1');
+
+        // =========================================================================
+        // ESTADO DA APLICAÇÃO E GESTÃO DE LOGOS (LOGO.PNG & LOGO.JPG)
+        // =========================================================================
+        const LOCAL_BACKUP_KEY = 'estoque_toninho_cache_v1';
+
+        let appState = {
+            storeName: 'Estoque Toninho',
+            countDate: new Date().toISOString().split('T')[0],
+            activeBrandId: null,
+            brands: []
+        };
+
+        let logoDataUrlForPDF = null; // Armazena DataURL limpa para o jsPDF sem erro de CORS
+        let saveDebounceTimer = null;
+        let isInitialLoadDone = false;
+        let isLocalWriting = false;
+
+        // =========================================================================
+        // SPLASH SCREEN E CARREGAMENTO DE IMAGENS (LOGO.PNG / LOGO.JPG)
+        // =========================================================================
+        function setupSplashAndLogos() {
+            const splashImg = document.getElementById('splash-logo-img');
+            const splashFallback = document.getElementById('splash-logo-fallback');
+            const headerImg = document.getElementById('header-logo-img');
+            const headerFallback = document.getElementById('header-logo-fallback');
+
+            // 1. Splash Screen: prioriza logo.png -> fallback para logo.png -> ícone SVG
+            splashImg.onerror = function() {
+                if (!this.dataset.triedJpg) {
+                    this.dataset.triedJpg = 'true';
+                    this.src = 'logo.png';
+                } else {
+                    this.classList.add('hidden');
+                    splashFallback.classList.remove('hidden');
+                    splashFallback.classList.add('flex');
+                }
+            };
+
+            // 2. Cabeçalho: prioriza logo.jpg -> fallback para logo.png -> ícone
+            headerImg.onerror = function() {
+                if (!this.dataset.triedPng) {
+                    this.dataset.triedPng = 'true';
+                    this.src = 'logo.png';
+                } else {
+                    this.classList.add('hidden');
+                    headerFallback.classList.remove('hidden');
+                }
+            };
+
+            // 3. Pré-carregar imagem limpa em DataURL para o PDF (tenta logo.jpg e depois logo.png)
+            loadImageAsDataURL('logo.png', (dataUrl) => {
+                if (dataUrl) {
+                    logoDataUrlForPDF = dataUrl;
+                } else {
+                    loadImageAsDataURL('logo.png', (pngDataUrl) => {
+                        logoDataUrlForPDF = pngDataUrl;
+                    });
+                }
+            });
+        }
+
+        function loadImageAsDataURL(src, callback) {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.onload = function() {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth || img.width;
+                    canvas.height = img.naturalHeight || img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    const dataURL = canvas.toDataURL('image/png');
+                    callback(dataURL);
+                } catch (e) {
+                    console.warn('Aviso ao converter logo para PDF:', e);
+                    callback(null);
+                }
+            };
+            img.onerror = function() {
+                callback(null);
+            };
+            img.src = src;
+        }
+
+        function hideSplashScreen() {
+            const splash = document.getElementById('splash-screen');
+            const progress = document.getElementById('splash-progress-bar');
+            const statusText = document.getElementById('splash-status-text');
+
+            if (!splash || splash.dataset.hidden === 'true') return;
+            splash.dataset.hidden = 'true';
+
+            if (progress) progress.style.width = '100%';
+            if (statusText) statusText.textContent = 'Tudo pronto!';
+
+            setTimeout(() => {
+                splash.classList.add('splash-exit');
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                }, 700);
+            }, 350);
+        }
+
+        function getDefaultData() {
+            const brand1Id = 'brand_' + Date.now();
+            return {
+                storeName: 'Estoque Toninho',
+                countDate: new Date().toISOString().split('T')[0],
+                activeBrandId: brand1Id,
+                brands: [
+                    {
+                        id: brand1Id,
+                        name: 'Marca Exemplo',
+                        items: [
+                            { id: 'item_1', name: 'Produto Exemplo 1', code: 'COD-001', sectionQty: 5, stockQty: 12 }
+                        ]
+                    }
+                ]
+            };
+        }
+
+        // =========================================================================
+        // SINCRONIZAÇÃO COM FIREBASE REALTIME DATABASE
+        // =========================================================================
+        function updateFirebaseStatus(state) {
+            const el = document.getElementById('firebase-status');
+            if (!el) return;
+
+            if (state === 'connected') {
+                el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Salvo na Nuvem';
+            } else if (state === 'saving') {
+                el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
+                el.innerHTML = '<i class="fa-solid fa-rotate fa-spin text-[10px]"></i> Salvando...';
+            } else if (state === 'offline') {
+                el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+                el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Modo Offline';
+            }
+        }
+
+        function saveStateToFirebase() {
+            // Salva cache local imediato por segurança
+            try {
+                localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(appState));
+            } catch (e) {}
+
+            updateGlobalFooter();
+            updateFirebaseStatus('saving');
+
+            clearTimeout(saveDebounceTimer);
+            saveDebounceTimer = setTimeout(() => {
+                isLocalWriting = true;
+                // Garantir estrutura limpa para o Firebase (evitar arrays nulos)
+                const payload = {
+                    storeName: appState.storeName || 'Estoque Toninho',
+                    countDate: appState.countDate || new Date().toISOString().split('T')[0],
+                    brands: appState.brands.map(b => ({
+                        id: b.id,
+                        name: b.name,
+                        items: Array.isArray(b.items) ? b.items : []
+                    }))
+                };
+
+                set(estoqueRef, payload)
+                    .then(() => {
+                        updateFirebaseStatus('connected');
+                        setTimeout(() => { isLocalWriting = false; }, 300);
+                    })
+                    .catch((err) => {
+                        console.error('Erro ao salvar no Firebase:', err);
+                        updateFirebaseStatus('offline');
+                        isLocalWriting = false;
+                    });
+            }, 350);
+        }
+
+        function initFirebaseListener() {
+            const progress = document.getElementById('splash-progress-bar');
+            if (progress) progress.style.width = '55%';
+
+            // Timeout de segurança caso a rede esteja muito lenta (libera a Splash Screen com dados locais)
+            const fallbackTimer = setTimeout(() => {
+                if (!isInitialLoadDone) {
+                    const cached = localStorage.getItem(LOCAL_BACKUP_KEY);
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        appState = { ...appState, ...parsed };
+                    } else {
+                        appState = getDefaultData();
+                    }
+                    if (appState.brands.length > 0 && !appState.activeBrandId) {
+                        appState.activeBrandId = appState.brands[0].id;
+                    }
+                    syncHeaderInputs();
+                    renderAll();
+                    updateFirebaseStatus('offline');
+                    hideSplashScreen();
+                    isInitialLoadDone = true;
+                }
+            }, 4000);
+
+            onValue(estoqueRef, (snapshot) => {
+                clearTimeout(fallbackTimer);
+                const data = snapshot.val();
+
+                // Se o usuário acabou de digitar localmente, evita sobrescrever o foco atual
+                if (isLocalWriting && isInitialLoadDone) {
+                    updateFirebaseStatus('connected');
+                    return;
+                }
+
+                if (data) {
+                    appState.storeName = data.storeName || 'Estoque Toninho';
+                    appState.countDate = data.countDate || new Date().toISOString().split('T')[0];
+                    
+                    // Reconstruir lista de marcas garantindo array de itens
+                    const rawBrands = Array.isArray(data.brands) ? data.brands : (data.brands ? Object.values(data.brands) : []);
+                    appState.brands = rawBrands.map(b => ({
+                        id: b.id,
+                        name: b.name || 'Sem Nome',
+                        items: Array.isArray(b.items) ? b.items : (b.items ? Object.values(b.items) : [])
+                    }));
+
+                    // Manter aba ativa se ela ainda existir
+                    const activeExists = appState.activeBrandId === 'ALL' || appState.brands.some(b => b.id === appState.activeBrandId);
+                    if (!activeExists) {
+                        appState.activeBrandId = appState.brands.length > 0 ? appState.brands[0].id : null;
+                    }
+                } else if (!isInitialLoadDone) {
+                    // Primeiro acesso ao banco vazio: cria dados iniciais e salva no Firebase
+                    appState = getDefaultData();
+                    saveStateToFirebase();
+                }
+
+                syncHeaderInputs();
+                renderAll();
+                updateFirebaseStatus('connected');
+
+                if (!isInitialLoadDone) {
+                    isInitialLoadDone = true;
+                    hideSplashScreen();
+                }
+            }, (error) => {
+                clearTimeout(fallbackTimer);
+                console.error('Erro de conexão Firebase:', error);
+                updateFirebaseStatus('offline');
+                if (!isInitialLoadDone) {
+                    isInitialLoadDone = true;
+                    hideSplashScreen();
+                }
+            });
+        }
+
+        function syncHeaderInputs() {
+            const storeNameInput = document.getElementById('store-name');
+            const countDateInput = document.getElementById('count-date');
+            if (storeNameInput && document.activeElement !== storeNameInput) {
+                storeNameInput.value = appState.storeName || 'Estoque Toninho';
+            }
+            if (countDateInput && document.activeElement !== countDateInput) {
+                countDateInput.value = appState.countDate || new Date().toISOString().split('T')[0];
+            }
+        }
+
+        // =========================================================================
+        // INICIALIZAÇÃO DOM
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            setupSplashAndLogos();
+
+            const storeNameInput = document.getElementById('store-name');
+            const countDateInput = document.getElementById('count-date');
+
+            storeNameInput.addEventListener('input', (e) => {
+                appState.storeName = e.target.value;
+                saveStateToFirebase();
+            });
+
+            countDateInput.addEventListener('change', (e) => {
+                appState.countDate = e.target.value;
+                saveStateToFirebase();
+            });
+
+            document.addEventListener('click', (e) => {
+                const wrapper = document.getElementById('tools-dropdown-wrapper');
+                const menu = document.getElementById('tools-menu');
+                if (wrapper && !wrapper.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+
+            initFirebaseListener();
+        });
+
+        // =========================================================================
+        // GERENCIAMENTO DE MARCAS
+        // =========================================================================
+        window.handleAddBrand = function(event) {
+            event.preventDefault();
+            const input = document.getElementById('new-brand-input');
+            const name = input.value.trim();
+
+            if (!name) {
+                showToast('Digite o nome da marca antes de adicionar.', 'error');
+                input.focus();
+                return;
+            }
+
+            const newBrand = {
+                id: 'brand_' + Date.now(),
+                name: name,
+                items: [
+                    { id: 'item_' + Date.now(), name: '', code: '', sectionQty: 0, stockQty: 0 }
+                ]
+            };
+
+            appState.brands.push(newBrand);
+            appState.activeBrandId = newBrand.id;
+            input.value = '';
+            saveStateToFirebase();
+            renderAll();
+            showToast(`Marca "${name}" adicionada!`, 'success');
+        };
+
+        window.selectBrand = function(brandId) {
+            appState.activeBrandId = brandId;
+            renderAll();
+        };
+
+        window.promptRenameBrand = function(brandId) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+
+            openModal({
+                title: 'Renomear Marca',
+                message: `Digite o novo nome para a marca "${brand.name}":`,
+                icon: 'fa-pen',
+                iconBg: 'bg-blue-100 text-blue-600',
+                confirmText: 'Salvar Nome',
+                confirmColor: 'bg-blue-600 hover:bg-blue-700',
+                showInput: true,
+                inputValue: brand.name,
+                onConfirm: (newName) => {
+                    if (newName && newName.trim() !== '') {
+                        brand.name = newName.trim();
+                        saveStateToFirebase();
+                        renderAll();
+                        showToast('Nome da marca atualizado!', 'success');
+                    }
+                }
+            });
+        };
+
+        window.promptDeleteBrand = function(brandId) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+
+            openModal({
+                title: 'Excluir Marca',
+                message: `Tem certeza que deseja remover a marca "${brand.name}" e todos os seus ${brand.items.length} produtos cadastrados?`,
+                icon: 'fa-trash-can',
+                iconBg: 'bg-red-100 text-red-600',
+                confirmText: 'Sim, Excluir Marca',
+                confirmColor: 'bg-red-600 hover:bg-red-700',
+                onConfirm: () => {
+                    appState.brands = appState.brands.filter(b => b.id !== brandId);
+                    if (appState.activeBrandId === brandId) {
+                        appState.activeBrandId = appState.brands.length > 0 ? appState.brands[0].id : null;
+                    }
+                    saveStateToFirebase();
+                    renderAll();
+                    showToast(`Marca "${brand.name}" removida.`, 'info');
+                }
+            });
+        };
+
+        // =========================================================================
+        // GERENCIAMENTO DE PRODUTOS (SINCRONIZADO MOBILE + DESKTOP)
+        // =========================================================================
+        window.addProductRow = function(brandId, focusNew = true) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+
+            const newItemId = 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            brand.items.push({
+                id: newItemId,
+                name: '',
+                code: '',
+                sectionQty: 0,
+                stockQty: 0
+            });
+
+            saveStateToFirebase();
+            renderWorkspace();
+            renderTabs();
+
+            if (focusNew) {
+                setTimeout(() => {
+                    // Focar no input visível (mobile ou desktop)
+                    const inputs = document.querySelectorAll(`[data-item-name="${newItemId}"]`);
+                    inputs.forEach(inp => {
+                        if (inp.offsetParent !== null) inp.focus();
+                    });
+                }, 60);
+            }
+        };
+
+        window.removeProductRow = function(brandId, itemId) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+
+            brand.items = brand.items.filter(item => item.id !== itemId);
+            saveStateToFirebase();
+            renderWorkspace();
+            renderTabs();
+        };
+
+        window.updateProductField = function(brandId, itemId, field, value) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+
+            const item = brand.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (field === 'sectionQty' || field === 'stockQty') {
+                const num = parseInt(value, 10);
+                item[field] = isNaN(num) || num < 0 ? 0 : num;
+            } else {
+                item[field] = value;
+            }
+
+            // Sincronizar outros inputs espelhados (mobile <-> desktop) se houver
+            document.querySelectorAll(`[data-item-${field}="${itemId}"]`).forEach(el => {
+                if (el !== document.activeElement) {
+                    el.value = item[field];
+                }
+            });
+
+            saveStateToFirebase();
+            updateTotalsDOM(brandId, itemId);
+        };
+
+        window.adjustQuantity = function(brandId, itemId, field, delta) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+            const item = brand.items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const current = parseInt(item[field], 10) || 0;
+            const next = Math.max(0, current + delta);
+            item[field] = next;
+
+            // Atualiza todos os inputs correspondentes (mobile card e desktop row)
+            document.querySelectorAll(`[data-item-${field}="${itemId}"]`).forEach(el => {
+                el.value = next;
+            });
+
+            saveStateToFirebase();
+            updateTotalsDOM(brandId, itemId);
+        };
+
+        function updateTotalsDOM(brandId, itemId) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+
+            if (itemId) {
+                const item = brand.items.find(i => i.id === itemId);
+                if (item) {
+                    const rowTotal = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
+                    document.querySelectorAll(`[data-row-total="${itemId}"]`).forEach(el => {
+                        el.textContent = rowTotal;
+                    });
+                }
+            }
+
+            const totals = calculateBrandTotals(brand);
+            document.querySelectorAll(`[data-brand-sec-total="${brandId}"]`).forEach(el => el.textContent = totals.sectionTotal);
+            document.querySelectorAll(`[data-brand-stk-total="${brandId}"]`).forEach(el => el.textContent = totals.stockTotal);
+            document.querySelectorAll(`[data-brand-grand-total="${brandId}"]`).forEach(el => el.textContent = totals.grandTotal);
+            document.querySelectorAll(`[data-brand-items-count="${brandId}"]`).forEach(el => {
+                el.textContent = `${brand.items.length} ${brand.items.length === 1 ? 'produto' : 'produtos'}`;
+            });
+            
+            renderTabs();
+        }
+
+        function calculateBrandTotals(brand) {
+            let sectionTotal = 0;
+            let stockTotal = 0;
+
+            brand.items.forEach(item => {
+                sectionTotal += Number(item.sectionQty) || 0;
+                stockTotal += Number(item.stockQty) || 0;
+            });
+
+            return {
+                sectionTotal,
+                stockTotal,
+                grandTotal: sectionTotal + stockTotal
+            };
+        }
+
+        // =========================================================================
+        // RENDERIZAÇÃO RESPONSIVA (ABAS TOUCH + CARDS MOBILE + TABELA DESKTOP)
+        // =========================================================================
+        function renderAll() {
+            renderTabs();
+            renderWorkspace();
+            updateGlobalFooter();
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('brands-tabs-container');
+            if (!container) return;
+
+            if (appState.brands.length === 0) {
+                container.innerHTML = `<span class="text-sm text-slate-400 italic py-1">Nenhuma marca cadastrada ainda. Adicione uma marca acima.</span>`;
+                return;
+            }
+
+            let html = '';
+
+            // Aba Todas
+            const isAllActive = appState.activeBrandId === 'ALL';
+            html += `
+                <button onclick="selectBrand('ALL')" 
+                    class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shrink-0 cursor-pointer border ${
+                        isAllActive 
+                        ? 'bg-slate-800 text-white border-slate-800 shadow-sm' 
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }">
+                    <i class="fa-solid fa-layer-group text-xs"></i>
+                    <span>Todas (${appState.brands.length})</span>
+                </button>
+            `;
+
+            // Abas individuais
+            appState.brands.forEach((brand, index) => {
+                const isActive = appState.activeBrandId === brand.id;
+                const totals = calculateBrandTotals(brand);
+                html += `
+                    <button onclick="selectBrand('${brand.id}')" 
+                        class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shrink-0 cursor-pointer border ${
+                            isActive 
+                            ? 'bg-blue-600 text-white border-blue-600 shadow-sm' 
+                            : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                        }">
+                        <span class="text-[11px] px-1.5 py-0.5 rounded-md font-bold ${isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'}">
+                            Pág. ${index + 1}
+                        </span>
+                        <span>${escapeHtml(brand.name)}</span>
+                        <span class="text-xs font-normal ${isActive ? 'text-blue-100' : 'text-slate-400'}">
+                            (${totals.grandTotal})
+                        </span>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderWorkspace() {
+            const workspace = document.getElementById('brand-workspace');
+            if (!workspace) return;
+
+            if (appState.brands.length === 0) {
+                workspace.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center shadow-sm">
+                        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-1">Nenhuma marca cadastrada</h3>
+                        <p class="text-slate-500 text-sm max-w-md mx-auto mb-5">
+                            Digite o nome de uma marca no campo acima para criar sua primeira página de contagem.
+                        </p>
+                        <button onclick="document.getElementById('new-brand-input').focus()" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors">
+                            Criar Primeira Marca
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            let brandsToRender = [];
+            if (appState.activeBrandId === 'ALL') {
+                brandsToRender = appState.brands;
+            } else {
+                const found = appState.brands.find(b => b.id === appState.activeBrandId);
+                brandsToRender = found ? [found] : [appState.brands[0]];
+            }
+
+            workspace.innerHTML = brandsToRender.map(brand => {
+                const pageIndex = appState.brands.findIndex(b => b.id === brand.id) + 1;
+                const totals = calculateBrandTotals(brand);
+
+                return `
+                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-all">
+                    <!-- Cabeçalho da Marca -->
+                    <div class="bg-slate-50/90 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center justify-between sm:justify-start gap-2.5">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="bg-blue-100 text-blue-700 font-bold text-xs px-2.5 py-1 rounded-lg uppercase tracking-wide shrink-0">
+                                    Pág. ${pageIndex}
+                                </span>
+                                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">${escapeHtml(brand.name)}</h3>
+                            </div>
+                            <button onclick="promptRenameBrand('${brand.id}')" title="Renomear marca" class="min-w-[38px] min-h-[38px] flex items-center justify-center text-slate-500 hover:text-blue-600 rounded-xl hover:bg-blue-50 transition-colors shrink-0">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <!-- Botão Baixar PDF Individual -->
+                            <button onclick="generateSingleBrandPDF('${brand.id}')" 
+                                class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
+                                <i class="fa-solid fa-file-pdf text-base"></i>
+                                <span>Baixar PDF da Marca</span>
+                            </button>
+
+                            <!-- Botão Excluir Marca -->
+                            <button onclick="promptDeleteBrand('${brand.id}')" title="Excluir esta marca"
+                                class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 font-medium px-3 py-2 rounded-xl text-xs sm:text-sm transition-colors cursor-pointer shrink-0">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span class="hidden sm:inline">Remover</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ================================================================= -->
+                    <!-- VISÃO MOBILE (< 768px): CARDS ERGONÔMICOS PARA CONTAGEM COM 1 MÃO -->
+                    <!-- ================================================================= -->
+                    <div class="block md:hidden p-3 space-y-3 bg-slate-50/40">
+                        ${brand.items.length === 0 ? `
+                            <div class="py-8 px-4 text-center text-slate-400 text-sm bg-white rounded-xl border border-dashed border-slate-200">
+                                Nenhum produto cadastrado nesta marca.<br>Toque em <strong>"+ Adicionar Produto"</strong> abaixo.
+                            </div>
+                        ` : brand.items.map((item, idx) => {
+                            const itemTotal = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
+                            return `
+                            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm space-y-3">
+                                <!-- Topo do Card: Número, Nome, Código e Excluir -->
+                                <div class="flex items-start gap-2">
+                                    <span class="mt-2 w-6 h-6 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">
+                                        ${idx + 1}
+                                    </span>
+                                    <div class="flex-1 space-y-2 min-w-0">
+                                        <input type="text"
+                                            data-item-name="${item.id}"
+                                            value="${escapeHtml(item.name)}"
+                                            oninput="updateProductField('${brand.id}', '${item.id}', 'name', this.value)"
+                                            placeholder="Nome do produto..."
+                                            class="w-full min-h-[42px] px-3 py-2 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-900 font-semibold">
+                                        <input type="text"
+                                            data-item-code="${item.id}"
+                                            value="${escapeHtml(item.code)}"
+                                            oninput="updateProductField('${brand.id}', '${item.id}', 'code', this.value)"
+                                            placeholder="Código / Referência"
+                                            class="w-full min-h-[40px] px-3 py-1.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-600 font-mono text-sm">
+                                    </div>
+                                    <button type="button" onclick="removeProductRow('${brand.id}', '${item.id}')" title="Remover produto"
+                                        class="w-10 h-10 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center shrink-0 transition-colors">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Base do Card: Controles Grandes de Seção, Estoque e Total -->
+                                <div class="grid grid-cols-12 gap-2 pt-2 border-t border-slate-100 items-center">
+                                    <!-- Seção -->
+                                    <div class="col-span-5">
+                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1 text-center">Seção</label>
+                                        <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
+                                            <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', -1)"
+                                                class="w-9 h-10 rounded-lg bg-white text-slate-700 font-extrabold text-lg shadow-xs active:bg-slate-200 flex items-center justify-center shrink-0">-</button>
+                                            <input type="number" min="0" inputmode="numeric"
+                                                data-item-sectionQty="${item.id}"
+                                                value="${item.sectionQty}"
+                                                oninput="updateProductField('${brand.id}', '${item.id}', 'sectionQty', this.value)"
+                                                onfocus="this.select()"
+                                                class="w-full text-center bg-transparent font-bold text-slate-900 outline-none">
+                                            <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', 1)"
+                                                class="w-9 h-10 rounded-lg bg-white text-blue-600 font-extrabold text-lg shadow-xs active:bg-blue-50 flex items-center justify-center shrink-0">+</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Estoque -->
+                                    <div class="col-span-5">
+                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1 text-center">Estoque</label>
+                                        <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
+                                            <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', -1)"
+                                                class="w-9 h-10 rounded-lg bg-white text-slate-700 font-extrabold text-lg shadow-xs active:bg-slate-200 flex items-center justify-center shrink-0">-</button>
+                                            <input type="number" min="0" inputmode="numeric"
+                                                data-item-stockQty="${item.id}"
+                                                value="${item.stockQty}"
+                                                oninput="updateProductField('${brand.id}', '${item.id}', 'stockQty', this.value)"
+                                                onfocus="this.select()"
+                                                class="w-full text-center bg-transparent font-bold text-slate-900 outline-none">
+                                            <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', 1)"
+                                                class="w-9 h-10 rounded-lg bg-white text-blue-600 font-extrabold text-lg shadow-xs active:bg-blue-50 flex items-center justify-center shrink-0">+</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Total da Linha -->
+                                    <div class="col-span-2 text-center">
+                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-blue-600 mb-1">Total</label>
+                                        <div class="h-[44px] rounded-xl bg-blue-600 text-white font-extrabold text-base flex items-center justify-center shadow-xs">
+                                            <span data-row-total="${item.id}">${itemTotal}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            `;
+                        }).join('')}
+
+                        <!-- Resumo de Totais da Marca no Mobile -->
+                        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md mt-3">
+                            <div class="flex items-center justify-between text-xs text-slate-400 mb-2.5 pb-2 border-b border-slate-800">
+                                <span class="font-bold uppercase tracking-wider text-slate-200">Soma — ${escapeHtml(brand.name)}</span>
+                                <span data-brand-items-count="${brand.id}">${brand.items.length} ${brand.items.length === 1 ? 'produto' : 'produtos'}</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-slate-800/80 rounded-xl p-2">
+                                    <div class="text-[10px] uppercase text-slate-400">Seção</div>
+                                    <div data-brand-sec-total="${brand.id}" class="text-base font-extrabold text-amber-300">${totals.sectionTotal}</div>
+                                </div>
+                                <div class="bg-slate-800/80 rounded-xl p-2">
+                                    <div class="text-[10px] uppercase text-slate-400">Estoque</div>
+                                    <div data-brand-stk-total="${brand.id}" class="text-base font-extrabold text-sky-300">${totals.stockTotal}</div>
+                                </div>
+                                <div class="bg-blue-600 rounded-xl p-2">
+                                    <div class="text-[10px] uppercase text-blue-100">Total Geral</div>
+                                    <div data-brand-grand-total="${brand.id}" class="text-lg font-black text-white">${totals.grandTotal}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================================================================= -->
+                    <!-- VISÃO DESKTOP (>= 768px): TABELA CLÁSSICA COMPLETA                -->
+                    <!-- ================================================================= -->
+                    <div class="hidden md:block overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100/70 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
+                                    <th class="py-3.5 px-4 w-10 text-center">#</th>
+                                    <th class="py-3.5 px-4 min-w-[200px]">Nome do Produto</th>
+                                    <th class="py-3.5 px-4 min-w-[130px]">Código</th>
+                                    <th class="py-3.5 px-4 text-center min-w-[150px]">Qtd. na Seção</th>
+                                    <th class="py-3.5 px-4 text-center min-w-[150px]">Qtd. no Estoque</th>
+                                    <th class="py-3.5 px-4 text-center min-w-[100px] bg-blue-50/50 text-blue-900">Total</th>
+                                    <th class="py-3.5 px-3 text-center w-14">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                ${brand.items.length === 0 ? `
+                                    <tr>
+                                        <td colspan="7" class="py-8 text-center text-slate-400">
+                                            Nenhum produto nesta marca. Clique em <strong>"+ Adicionar Produto"</strong> abaixo.
+                                        </td>
+                                    </tr>
+                                ` : brand.items.map((item, idx) => {
+                                    const itemTotal = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
+                                    return `
+                                    <tr class="hover:bg-slate-50/80 transition-colors group">
+                                        <td class="py-2.5 px-4 text-center text-xs font-medium text-slate-400">
+                                            ${idx + 1}
+                                        </td>
+                                        <td class="py-2.5 px-4">
+                                            <input type="text" 
+                                                data-item-name="${item.id}"
+                                                value="${escapeHtml(item.name)}"
+                                                oninput="updateProductField('${brand.id}', '${item.id}', 'name', this.value)"
+                                                onkeydown="handleRowKeydown(event, '${brand.id}')"
+                                                placeholder="Ex: Camiseta Polo M..."
+                                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-800 font-medium transition-all">
+                                        </td>
+                                        <td class="py-2.5 px-4">
+                                            <input type="text" 
+                                                data-item-code="${item.id}"
+                                                value="${escapeHtml(item.code)}"
+                                                oninput="updateProductField('${brand.id}', '${item.id}', 'code', this.value)"
+                                                onkeydown="handleRowKeydown(event, '${brand.id}')"
+                                                placeholder="Cód / Ref"
+                                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 font-mono text-sm transition-all">
+                                        </td>
+                                        <td class="py-2.5 px-4">
+                                            <div class="flex items-center justify-center gap-1">
+                                                <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', -1)" 
+                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors shrink-0">-</button>
+                                                <input type="number" min="0" 
+                                                    data-item-sectionQty="${item.id}"
+                                                    value="${item.sectionQty}"
+                                                    oninput="updateProductField('${brand.id}', '${item.id}', 'sectionQty', this.value)"
+                                                    onfocus="this.select()"
+                                                    onkeydown="handleRowKeydown(event, '${brand.id}')"
+                                                    class="w-16 text-center py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-semibold text-slate-800">
+                                                <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', 1)" 
+                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors shrink-0">+</button>
+                                            </div>
+                                        </td>
+                                        <td class="py-2.5 px-4">
+                                            <div class="flex items-center justify-center gap-1">
+                                                <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', -1)" 
+                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors shrink-0">-</button>
+                                                <input type="number" min="0" 
+                                                    data-item-stockQty="${item.id}"
+                                                    value="${item.stockQty}"
+                                                    oninput="updateProductField('${brand.id}', '${item.id}', 'stockQty', this.value)"
+                                                    onfocus="this.select()"
+                                                    onkeydown="handleRowKeydown(event, '${brand.id}')"
+                                                    class="w-16 text-center py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-semibold text-slate-800">
+                                                <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', 1)" 
+                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors shrink-0">+</button>
+                                            </div>
+                                        </td>
+                                        <td class="py-2.5 px-4 text-center bg-blue-50/30">
+                                            <span data-row-total="${item.id}" class="inline-block min-w-[2.5rem] px-2.5 py-1 rounded-lg bg-blue-100/80 text-blue-800 font-bold text-sm">
+                                                ${itemTotal}
+                                            </span>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-center">
+                                            <button type="button" onclick="removeProductRow('${brand.id}', '${item.id}')" title="Remover linha"
+                                                class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-slate-900 text-white font-semibold text-sm">
+                                    <td colspan="3" class="py-3.5 px-4">
+                                        <div class="flex items-center justify-between">
+                                            <span>SOMA TOTAL — ${escapeHtml(brand.name.toUpperCase())}</span>
+                                            <span data-brand-items-count="${brand.id}" class="text-xs font-normal text-slate-400">
+                                                ${brand.items.length} ${brand.items.length === 1 ? 'produto' : 'produtos'}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <div class="text-[10px] uppercase text-slate-400 font-normal">Total Seção</div>
+                                        <span data-brand-sec-total="${brand.id}" class="text-base font-bold text-amber-300">${totals.sectionTotal}</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <div class="text-[10px] uppercase text-slate-400 font-normal">Total Estoque</div>
+                                        <span data-brand-stk-total="${brand.id}" class="text-base font-bold text-sky-300">${totals.stockTotal}</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center bg-blue-600">
+                                        <div class="text-[10px] uppercase text-blue-100 font-normal">Soma Geral</div>
+                                        <span data-brand-grand-total="${brand.id}" class="text-lg font-extrabold text-white">${totals.grandTotal}</span>
+                                    </td>
+                                    <td class="py-3.5 px-3"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Barra Inferior (Botão Adicionar Produto com tamanho de toque >= 44px) -->
+                    <div class="bg-slate-50 px-4 sm:px-6 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="addProductRow('${brand.id}', true)" 
+                            class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-sm transition-all cursor-pointer">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Adicionar Produto</span>
+                        </button>
+                        <span class="text-xs text-slate-400 hidden md:inline">
+                            Dica: Pressione <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded text-slate-600 font-mono">Enter</kbd> em qualquer campo para adicionar uma nova linha.
+                        </span>
+                    </div>
+                </section>
+                `;
+            }).join('');
+        }
+
+        window.handleRowKeydown = function(event, brandId) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addProductRow(brandId, true);
+            }
+        };
+
+        function updateGlobalFooter() {
+            const footerEl = document.getElementById('global-summary-footer');
+            if (!footerEl) return;
+
+            let totalBrands = appState.brands.length;
+            let totalItems = 0;
+            let grandTotalUnits = 0;
+
+            appState.brands.forEach(b => {
+                totalItems += b.items.length;
+                const t = calculateBrandTotals(b);
+                grandTotalUnits += t.grandTotal;
+            });
+
+            footerEl.textContent = `Resumo Geral: ${totalBrands} marca(s) • ${totalItems} produto(s) • ${grandTotalUnits} unidades`;
+        }
+
+        // =========================================================================
+        // GERAÇÃO DE PDF PARA IMPRESSÃO (jsPDF + AutoTable)
+        // =========================================================================
+        function formatDateBR(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function renderBrandPageInPDF(doc, brand, pageNumber, totalPages) {
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const margin = 14;
+            let currentY = 14;
+
+            // 1. Adicionar Logo no topo se carregada com sucesso
+            if (logoDataUrlForPDF) {
+                try {
+                    const imgProps = doc.getImageProperties(logoDataUrlForPDF);
+                    const maxLogoHeight = 18;
+                    const maxLogoWidth = 45;
+                    let logoW = imgProps.width;
+                    let logoH = imgProps.height;
+
+                    const ratio = Math.min(maxLogoWidth / logoW, maxLogoHeight / logoH);
+                    logoW = logoW * ratio;
+                    logoH = logoH * ratio;
+
+                    doc.addImage(logoDataUrlForPDF, 'PNG', margin, currentY, logoW, logoH);
+                    
+                    const textStartX = margin + logoW + 6;
+                    doc.setFont('helvetica', 'bold');
+                    doc.setFontSize(14);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text(appState.storeName || 'Relatório de Estoque', textStartX, currentY + 6);
+
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9.5);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text(`Data da Contagem: ${formatDateBR(appState.countDate)}`, textStartX, currentY + 12);
+                    
+                    currentY += Math.max(logoH, 16) + 6;
+                } catch (err) {
+                    console.warn('Erro ao inserir logo no PDF:', err);
+                }
+            } else {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(16);
+                doc.setTextColor(15, 23, 42);
+                doc.text(appState.storeName || 'Relatório de Estoque', margin, currentY + 5);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Data da Contagem: ${formatDateBR(appState.countDate)}`, margin, currentY + 11);
+                currentY += 17;
+            }
+
+            // Linha divisória
+            doc.setDrawColor(203, 213, 225);
+            doc.setLineWidth(0.4);
+            doc.line(margin, currentY, pageWidth - margin, currentY);
+            currentY += 7;
+
+            // Faixa de Título da Marca
+            doc.setFillColor(241, 245, 249);
+            doc.roundedRect(margin, currentY - 4, pageWidth - (margin * 2), 11, 2, 2, 'F');
+            
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(12);
+            doc.setTextColor(30, 58, 138);
+            doc.text(`MARCA: ${brand.name.toUpperCase()}`, margin + 3, currentY + 3);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            doc.setTextColor(100, 116, 139);
+            doc.text(`Página ${pageNumber} de ${totalPages}`, pageWidth - margin - 3, currentY + 3, { align: 'right' });
+
+            currentY += 11;
+
+            const tableBody = brand.items.map((item, index) => {
+                const sec = Number(item.sectionQty) || 0;
+                const stk = Number(item.stockQty) || 0;
+                const tot = sec + stk;
+                return [
+                    index + 1,
+                    item.name || '(Sem nome)',
+                    item.code || '-',
+                    sec,
+                    stk,
+                    tot
+                ];
+            });
+
+            if (tableBody.length === 0) {
+                tableBody.push(['-', 'Nenhum produto cadastrado para esta marca', '-', 0, 0, 0]);
+            }
+
+            const totals = calculateBrandTotals(brand);
+
+            doc.autoTable({
+                startY: currentY,
+                margin: { left: margin, right: margin },
+                head: [[
+                    '#',
+                    'Nome do Produto',
+                    'Código',
+                    'Qtd. Seção',
+                    'Qtd. Estoque',
+                    'Total'
+                ]],
+                body: tableBody,
+                foot: [[
+                    '',
+                    `SOMA TOTAL (${brand.items.length} ${brand.items.length === 1 ? 'item' : 'itens'})`,
+                    '',
+                    totals.sectionTotal,
+                    totals.stockTotal,
+                    totals.grandTotal
+                ]],
+                theme: 'grid',
+                styles: {
+                    font: 'helvetica',
+                    fontSize: 9.5,
+                    cellPadding: 3,
+                    textColor: [30, 41, 59],
+                    lineColor: [203, 213, 225],
+                    lineWidth: 0.2
+                },
+                headStyles: {
+                    fillColor: [30, 41, 59],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    halign: 'left'
+                },
+                columnStyles: {
+                    0: { halign: 'center', cellWidth: 10 },
+                    1: { halign: 'left' },
+                    2: { halign: 'left', cellWidth: 32 },
+                    3: { halign: 'center', cellWidth: 26 },
+                    4: { halign: 'center', cellWidth: 28 },
+                    5: { halign: 'center', cellWidth: 24, fontStyle: 'bold', fillColor: [239, 246, 255] }
+                },
+                footStyles: {
+                    fillColor: [15, 23, 42],
+                    textColor: [255, 255, 255],
+                    fontStyle: 'bold',
+                    fontSize: 10
+                },
+                didParseCell: function(data) {
+                    if ((data.section === 'head' || data.section === 'foot') && data.column.index >= 3) {
+                        data.cell.styles.halign = 'center';
+                    }
+                    if (data.section === 'foot' && data.column.index === 5) {
+                        data.cell.styles.fillColor = [37, 99, 235];
+                    }
+                }
+            });
+
+            // Linhas para assinatura impressa
+            const finalY = doc.lastAutoTable.finalY + 14;
+            if (finalY < doc.internal.pageSize.getHeight() - 20) {
+                doc.setDrawColor(148, 163, 184);
+                doc.setLineWidth(0.3);
+                doc.line(margin, finalY, margin + 75, finalY);
+                doc.setFontSize(8);
+                doc.setTextColor(100, 116, 139);
+                doc.text('Responsável pela Contagem', margin, finalY + 4);
+
+                doc.line(pageWidth - margin - 75, finalY, pageWidth - margin, finalY);
+                doc.text('Conferência / Gerência', pageWidth - margin - 75, finalY + 4);
+            }
+        }
+
+        window.generateSingleBrandPDF = function(brandId) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+                renderBrandPageInPDF(doc, brand, 1, 1);
+
+                const safeBrandName = brand.name.replace(/[^a-zA-Z0-9À-ÿ_-]/g, '_');
+                const fileName = `Estoque_${safeBrandName}_${appState.countDate || 'contagem'}.pdf`;
+                doc.save(fileName);
+                showToast(`PDF da marca "${brand.name}" baixado!`, 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('Erro ao gerar o PDF. Tente novamente.', 'error');
+            }
+        };
+
+        window.generateAllBrandsPDF = function() {
+            if (appState.brands.length === 0) {
+                showToast('Adicione pelo menos uma marca antes de gerar o PDF.', 'error');
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const totalPages = appState.brands.length;
+
+                appState.brands.forEach((brand, index) => {
+                    if (index > 0) {
+                        doc.addPage();
+                    }
+                    renderBrandPageInPDF(doc, brand, index + 1, totalPages);
+                });
+
+                const safeStoreName = (appState.storeName || 'Loja').replace(/[^a-zA-Z0-9À-ÿ_-]/g, '_');
+                const fileName = `Estoque_Completo_${safeStoreName}_${appState.countDate || 'contagem'}.pdf`;
+                doc.save(fileName);
+                showToast(`PDF Completo gerado (${totalPages} página${totalPages > 1 ? 's' : ''})!`, 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('Erro ao gerar o PDF completo.', 'error');
+            }
+        };
+
+        // =========================================================================
+        // FERRAMENTAS EXTRAS: BACKUP JSON E LIMPEZA
+        // =========================================================================
+        window.toggleToolsMenu = function() {
+            const menu = document.getElementById('tools-menu');
+            menu.classList.toggle('hidden');
+        };
+
+        window.exportBackupJSON = function() {
+            toggleToolsMenu();
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_estoque_${appState.countDate || 'dados'}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup exportado com sucesso!', 'success');
+        };
+
+        window.importBackupJSON = function(event) {
+            toggleToolsMenu();
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.brands)) {
+                        appState = imported;
+                        if (appState.brands.length > 0 && !appState.activeBrandId) {
+                            appState.activeBrandId = appState.brands[0].id;
+                        }
+                        saveStateToFirebase();
+                        syncHeaderInputs();
+                        renderAll();
+                        showToast('Backup restaurado e sincronizado!', 'success');
+                    } else {
+                        showToast('Arquivo de backup inválido.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Erro ao ler o arquivo JSON.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        window.confirmClearAllQuantities = function() {
+            toggleToolsMenu();
+            openModal({
+                title: 'Zerar Todas as Quantidades',
+                message: 'Isso manterá todas as marcas e nomes de produtos, mas definirá "Seção" e "Estoque" como 0 para iniciar uma nova contagem. Deseja continuar?',
+                icon: 'fa-eraser',
+                iconBg: 'bg-amber-100 text-amber-600',
+                confirmText: 'Zerar Quantidades',
+                confirmColor: 'bg-amber-600 hover:bg-amber-700',
+                onConfirm: () => {
+                    appState.brands.forEach(brand => {
+                        brand.items.forEach(item => {
+                            item.sectionQty = 0;
+                            item.stockQty = 0;
+                        });
+                    });
+                    saveStateToFirebase();
+                    renderAll();
+                    showToast('Todas as quantidades foram zeradas.', 'info');
+                }
+            });
+        };
+
+        window.confirmResetSystem = function() {
+            toggleToolsMenu();
+            openModal({
+                title: 'Limpar Todo o Sistema',
+                message: 'Atenção: Todas as marcas e produtos serão apagados permanentemente do Firebase. Deseja continuar?',
+                icon: 'fa-triangle-exclamation',
+                iconBg: 'bg-red-100 text-red-600',
+                confirmText: 'Apagar Tudo',
+                confirmColor: 'bg-red-600 hover:bg-red-700',
+                onConfirm: () => {
+                    appState.brands = [];
+                    appState.activeBrandId = null;
+                    saveStateToFirebase();
+                    renderAll();
+                    showToast('Sistema limpo.', 'info');
+                }
+            });
+        };
+
+        // =========================================================================
+        // UTILITÁRIOS DE UI (MODAL, TOAST E ESCAPE HTML)
+        // =========================================================================
+        function openModal({ title, message, icon, iconBg, confirmText, confirmColor, showInput = false, inputValue = '', onConfirm }) {
+            const modal = document.getElementById('custom-modal');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const iconEl = document.getElementById('modal-icon');
+            const iconBgEl = document.getElementById('modal-icon-bg');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+            const inputContainer = document.getElementById('modal-input-container');
+            const inputEl = document.getElementById('modal-input');
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            iconEl.className = `fa-solid ${icon}`;
+            iconBgEl.className = `w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${iconBg}`;
+            confirmBtn.textContent = confirmText;
+            confirmBtn.className = `w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition-colors ${confirmColor}`;
+
+            if (showInput) {
+                inputContainer.classList.remove('hidden');
+                inputEl.value = inputValue;
+            } else {
+                inputContainer.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (showInput) {
+                setTimeout(() => {
+                    inputEl.focus();
+                    inputEl.select();
+                }, 50);
+            }
+
+            const close = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                confirmBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = close;
+            confirmBtn.onclick = () => {
+                const val = showInput ? inputEl.value : null;
+                close();
+                if (onConfirm) onConfirm(val);
+            };
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-slate-900 text-white border-l-4 border-emerald-500',
+                error: 'bg-slate-900 text-white border-l-4 border-red-500',
+                info: 'bg-slate-900 text-white border-l-4 border-blue-500'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-red-400',
+                info: 'fa-circle-info text-blue-400'
+            };
+
+            toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${styles[type] || styles.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
