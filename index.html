@@ -78,21 +78,54 @@
             to { transform: translateY(0); opacity: 1; }
         }
         .toast-enter {
-            animation: slideIn 0.3s ease-out forwards;
+            animation: slideIn 0.25s ease-out forwards;
+        }
+
+       /* Área dedicada para impressão térmica 44 colunas */
+        #thermal-44col-print-area {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: 58mm auto;
+                margin: 1.5mm;
+            }
+            body.printing-thermal-44col > *:not(#thermal-44col-print-area) {
+                display: none !important;
+            }
+            body.printing-thermal-44col {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #thermal-44col-print-area {
+                display: block !important;
+                width: 100%;
+                max-width: 55mm;
+                margin: 0 auto;
+                font-family: 'Courier New', Courier, monospace;
+                font-size: 12px;
+                font-weight: 700;
+                line-height: 1.3;
+                letter-spacing: -0.2px;
+                color: #000000;
+                white-space: pre;
+            }
         }
     </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
 
+    <!-- Área de impressão térmica 44 colunas -->
+    <pre id="thermal-44col-print-area" aria-hidden="true"></pre>
+
     <!-- ===================================================================== -->
     <!-- SPLASH SCREEN COM LOGO.PNG (E FALLBACK INTELIGENTE)                   -->
     <!-- ===================================================================== -->
-    <div id="splash-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex flex-col items-center justify-center p-6 transition-all duration-700 ease-out">
-        <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute bottom-1/4 right-1/4 w-72 h-72 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
+    <div id="splash-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex flex-col items-center justify-center p-6 transition-all duration-500 ease-out">
         <div class="relative z-10 flex flex-col items-center max-w-sm w-full text-center">
-            <div class="splash-logo-card w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white/95 backdrop-blur-md p-4 flex items-center justify-center border border-white/20 mb-7 overflow-hidden">
+            <div class="splash-logo-card w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white/95 p-4 flex items-center justify-center border border-white/20 mb-7 overflow-hidden">
                 <img id="splash-logo-img" src="logo.png" alt="Logo da Loja" class="w-full h-full object-contain">
                 <div id="splash-logo-fallback" class="hidden flex-col items-center justify-center text-blue-600">
                     <i class="fa-solid fa-boxes-stacked text-4xl mb-1"></i>
@@ -108,7 +141,7 @@
             </p>
 
             <div class="w-full max-w-[240px] h-2 bg-slate-800/90 rounded-full overflow-hidden p-0.5 border border-slate-700/60">
-                <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400 rounded-full transition-all duration-500 ease-out" style="width: 20%;"></div>
+                <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400 rounded-full transition-all duration-300 ease-out" style="width: 20%;"></div>
             </div>
         </div>
     </div>
@@ -117,7 +150,7 @@
     <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Modal Personalizado (Substitui confirm/alert nativos) -->
-    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 transform transition-all border border-slate-100">
             <div class="flex items-center gap-3 mb-3">
                 <div id="modal-icon-bg" class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
@@ -143,9 +176,52 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MODAL DE IMPRESSÃO TÉRMICA 44 COLUNAS                                 -->
+    <!-- ===================================================================== -->
+    <div id="thermal-44col-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 sm:p-6 border border-slate-200 my-auto">
+            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Impressora Térmica (44 Colunas)</h3>
+                        <p id="thermal-44col-subtitle" class="text-xs text-slate-500">Prévia formatada em 44 colunas</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeThermal44ColModal()" class="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="mt-4">
+                <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+                    <span class="font-semibold text-slate-700">Prévia (44 caracteres/linha):</span>
+                    <button type="button" onclick="copyThermal44ColText()" class="text-blue-600 hover:text-blue-800 font-semibold inline-flex items-center gap-1 cursor-pointer">
+                        <i class="fa-regular fa-copy"></i> Copiar texto
+                    </button>
+                </div>
+                <div class="bg-slate-950 text-emerald-300 rounded-xl p-3.5 overflow-x-auto border border-slate-800">
+                    <pre id="thermal-44col-preview" class="font-mono font-bold text-[13px] leading-[1.35] whitespace-pre w-[44ch]"></pre>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row justify-end gap-2.5">
+                <button type="button" onclick="closeThermal44ColModal()" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+                    Fechar
+                </button>
+                <button type="button" onclick="printThermal44ColNow()" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition-colors cursor-pointer">
+                    <i class="fa-solid fa-print mr-1.5"></i> Imprimir (44 Col)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- MODAL DE IMPORTAÇÃO CSV (SHARPSIS)                                    -->
     <!-- ===================================================================== -->
-    <div id="csv-import-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div id="csv-import-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 border border-slate-200 my-auto">
             <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
                 <div class="flex items-center gap-3">
@@ -241,7 +317,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
                 
                 <!-- Área da Logo e Identificação da Loja -->
-                <div class="flex items-center gap-3 sm:gap-4">
+                <div id="header-logo-container" class="flex items-center gap-3 sm:gap-4">
                     <div class="w-16 h-14 sm:w-24 sm:h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 p-1 shadow-inner">
                         <img id="header-logo-img" src="logo.png" alt="Logo da Loja" class="w-full h-full object-contain">
                         <div id="header-logo-fallback" class="hidden text-center text-blue-600">
@@ -252,7 +328,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5">
                             <input type="text" id="store-name" value="Estoque Toninho" 
-                                class="text-lg sm:text-2xl font-extrabold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-600 focus:outline-none py-0.5 w-full sm:w-72 truncate transition-colors"
+                                class="text-lg sm:text-2xl font-extrabold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-600 focus:outline-none py-0.5 w-full sm:w-72 truncate"
                                 placeholder="Nome da sua Loja">
                             <i class="fa-solid fa-pen text-slate-400 text-xs shrink-0 pointer-events-none"></i>
                         </div>
@@ -271,23 +347,31 @@
                 </div>
 
                 <!-- Botões Globais de Ação -->
-                <div class="flex items-center gap-2 w-full lg:w-auto">
-                    <button type="button" onclick="openCsvImportModal()" class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2.5 rounded-xl shadow-sm transition-all text-xs sm:text-sm cursor-pointer">
+                <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <button type="button" onclick="openCsvImportModal()" class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2.5 rounded-xl shadow-sm text-xs sm:text-sm cursor-pointer">
                         <i class="fa-solid fa-file-csv text-base"></i>
                         <span>Importar CSV (SharpSis)</span>
                     </button>
 
-                    <button type="button" onclick="generateAllBrandsPDF()" class="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all text-xs sm:text-sm cursor-pointer">
+                    <button type="button" onclick="openThermal44ColAllBrands()" class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2.5 rounded-xl shadow-sm text-xs sm:text-sm cursor-pointer">
+                        <i class="fa-solid fa-receipt text-base"></i>
+                        <span>Térmica 44col</span>
+                    </button>
+
+                    <button type="button" onclick="generateAllBrandsPDF()" class="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm text-xs sm:text-sm cursor-pointer">
                         <i class="fa-solid fa-file-pdf text-red-400 text-base"></i>
                         <span>PDF Geral (Todas as Marcas)</span>
                     </button>
 
                     <!-- Menu de Ferramentas / Backup -->
                     <div class="relative shrink-0" id="tools-dropdown-wrapper">
-                        <button type="button" onclick="toggleToolsMenu()" class="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center transition-colors cursor-pointer" title="Mais opções">
+                        <button type="button" onclick="toggleToolsMenu()" class="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center cursor-pointer" title="Mais opções">
                             <i class="fa-solid fa-ellipsis-vertical text-base"></i>
                         </button>
                         <div id="tools-menu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-40 text-sm">
+                            <button type="button" onclick="toggleToolsMenu(); openThermal44ColAllBrands();" class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 text-slate-700 font-medium cursor-pointer">
+                                <i class="fa-solid fa-receipt text-amber-600 w-4"></i> Térmica 44col (Todas)
+                            </button>
                             <button type="button" onclick="toggleToolsMenu(); openCsvImportModal();" class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 text-slate-700 font-medium cursor-pointer">
                                 <i class="fa-solid fa-file-csv text-teal-600 w-4"></i> Importar CSV (SharpSis)
                             </button>
@@ -317,13 +401,13 @@
     <div class="bg-white border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
             <button id="module-tab-estoque" type="button" onclick="switchMainModule('estoque')"
-                class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer bg-blue-600 text-white shadow-sm">
+                class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-blue-600 text-white shadow-sm">
                 <i class="fa-solid fa-boxes-stacked"></i>
                 <span>Contagem & Marcas</span>
             </button>
 
             <button id="module-tab-precos" type="button" onclick="switchMainModule('precos')"
-                class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
+                class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
                 <i class="fa-solid fa-tags text-emerald-600"></i>
                 <span>Checar Preços</span>
             </button>
@@ -351,8 +435,8 @@
                     <!-- Formulário para Adicionar Nova Marca -->
                     <form onsubmit="handleAddBrand(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
                         <input type="text" id="new-brand-input" placeholder="Nova marca (ex: Nike, Samsung)..." 
-                            class="flex-1 md:w-64 min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
-                        <button type="submit" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                            class="flex-1 md:w-64 min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        <button type="submit" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer">
                             <i class="fa-solid fa-plus"></i>
                             <span>Nova Marca</span>
                         </button>
@@ -402,9 +486,9 @@
                         </label>
                         <div class="relative">
                             <input type="search" id="price-check-code"
-                                oninput="renderPriceChecker()"
+                                oninput="filterPriceCheckerDOM()"
                                 placeholder="Digite o código ou referência..."
-                                class="w-full min-h-[46px] pl-10 pr-4 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-mono text-slate-900 transition-all">
+                                class="w-full min-h-[46px] pl-10 pr-4 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-mono text-slate-900">
                             <i class="fa-solid fa-barcode text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         </div>
                     </div>
@@ -415,9 +499,9 @@
                         </label>
                         <div class="relative">
                             <input type="search" id="price-check-name"
-                                oninput="renderPriceChecker()"
+                                oninput="filterPriceCheckerDOM()"
                                 placeholder="Digite o nome do produto ou marca..."
-                                class="w-full min-h-[46px] pl-10 pr-4 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-slate-900 font-medium transition-all">
+                                class="w-full min-h-[46px] pl-10 pr-4 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-slate-900 font-medium">
                             <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         </div>
                     </div>
@@ -442,7 +526,7 @@
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- SCRIPT PRINCIPAL (FIREBASE SDK + CSV SHARPSIS + PDF + MÓDULOS)      -->
+    <!-- SCRIPT PRINCIPAL (FIREBASE SDK + CSV SHARPSIS + PDF + TÉRMICA 44COL)  -->
     <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -479,6 +563,9 @@
 
         let logoDataUrlForPDF = null;
         let saveDebounceTimer = null;
+        let localCacheTimer = null;
+        let totalsRafId = null;
+        let renderRafId = null;
         let isInitialLoadDone = false;
         let isLocalWriting = false;
 
@@ -517,11 +604,40 @@
         // =========================================================================
         // SPLASH SCREEN E CARREGAMENTO DE IMAGENS (LOGO.PNG / LOGO.JPG)
         // =========================================================================
+        function captureHeaderLogoDataUrl() {
+            const headerImg = document.getElementById('header-logo-img');
+            if (!headerImg || !headerImg.complete || !(headerImg.naturalWidth > 0)) return null;
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = headerImg.naturalWidth;
+                canvas.height = headerImg.naturalHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(headerImg, 0, 0);
+                return canvas.toDataURL('image/png');
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function getPDFLogoDataUrl() {
+            const fromHeader = captureHeaderLogoDataUrl();
+            if (fromHeader) {
+                logoDataUrlForPDF = fromHeader;
+                return fromHeader;
+            }
+            return logoDataUrlForPDF;
+        }
+
         function setupSplashAndLogos() {
             const splashImg = document.getElementById('splash-logo-img');
             const splashFallback = document.getElementById('splash-logo-fallback');
             const headerImg = document.getElementById('header-logo-img');
             const headerFallback = document.getElementById('header-logo-fallback');
+
+            headerImg.addEventListener('load', () => {
+                const captured = captureHeaderLogoDataUrl();
+                if (captured) logoDataUrlForPDF = captured;
+            });
 
             splashImg.onerror = function() {
                 if (!this.dataset.triedJpg) {
@@ -592,8 +708,8 @@
                 splash.classList.add('splash-exit');
                 setTimeout(() => {
                     splash.style.display = 'none';
-                }, 700);
-            }, 350);
+                }, 500);
+            }, 250);
         }
 
         function getDefaultData() {
@@ -620,7 +736,8 @@
         // =========================================================================
         function updateFirebaseStatus(state) {
             const el = document.getElementById('firebase-status');
-            if (!el) return;
+            if (!el || el.dataset.uiState === state) return;
+            el.dataset.uiState = state;
 
             if (state === 'connected') {
                 el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -634,7 +751,7 @@
             }
         }
 
-        function saveStateToFirebase() {
+        function persistLocalCache() {
             try {
                 localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({
                     storeName: appState.storeName,
@@ -643,12 +760,21 @@
                     brands: appState.brands
                 }));
             } catch (e) {}
+        }
 
-            updateGlobalFooter();
+        function scheduleLocalCache() {
+            clearTimeout(localCacheTimer);
+            localCacheTimer = setTimeout(persistLocalCache, 3500);
+        }
+
+        function saveStateToFirebase() {
             updateFirebaseStatus('saving');
+            scheduleLocalCache();
 
             clearTimeout(saveDebounceTimer);
             saveDebounceTimer = setTimeout(() => {
+                persistLocalCache();
+                updateGlobalFooter();
                 isLocalWriting = true;
                 const payload = {
                     storeName: appState.storeName || 'Estoque Toninho',
@@ -671,14 +797,14 @@
                 set(estoqueRef, payload)
                     .then(() => {
                         updateFirebaseStatus('connected');
-                        setTimeout(() => { isLocalWriting = false; }, 300);
+                        setTimeout(() => { isLocalWriting = false; }, 250);
                     })
                     .catch((err) => {
                         console.error('Erro ao salvar no Firebase:', err);
                         updateFirebaseStatus('offline');
                         isLocalWriting = false;
                     });
-            }, 350);
+            }, 1000);
         }
 
         function initFirebaseListener() {
@@ -707,7 +833,7 @@
                     hideSplashScreen();
                     isInitialLoadDone = true;
                 }
-            }, 4000);
+            }, 3500);
 
             onValue(estoqueRef, (snapshot) => {
                 clearTimeout(fallbackTimer);
@@ -722,6 +848,7 @@
                     appState.storeName = data.storeName || 'Estoque Toninho';
                     appState.countDate = data.countDate || new Date().toISOString().split('T')[0];
                     appState.brands = normalizeBrandsList(data.brands);
+                    persistLocalCache();
 
                     const activeExists = appState.activeBrandId === 'ALL' || appState.brands.some(b => b.id === appState.activeBrandId);
                     if (!activeExists) {
@@ -762,6 +889,162 @@
                 countDateInput.value = appState.countDate || new Date().toISOString().split('T')[0];
             }
         }
+
+        // =========================================================================
+        // IMPRESSORA TÉRMICA 44 COLUNAS
+        // =========================================================================
+        const THERMAL_44_COLS = 44;
+
+        function padRight44(str, len = THERMAL_44_COLS) {
+            const s = String(str ?? '');
+            return s.length >= len ? s.slice(0, len) : s + ' '.repeat(len - s.length);
+        }
+
+        function center44(str, len = THERMAL_44_COLS) {
+            const s = String(str ?? '').trim().slice(0, len);
+            const left = Math.max(0, Math.floor((len - s.length) / 2));
+            return ' '.repeat(left) + s;
+        }
+
+        function wrap44(str, len = THERMAL_44_COLS) {
+            const clean = String(str ?? '').trim();
+            if (!clean) return [''];
+            const lines = [];
+            let i = 0;
+            while (i < clean.length) {
+                lines.push(clean.slice(i, i + len));
+                i += len;
+            }
+            return lines;
+        }
+
+        function lineSep44(ch = '-') {
+            return ch.repeat(THERMAL_44_COLS);
+        }
+
+        function formatBrandThermal44Col(brand, itemsOverride = null, subtitleLabel = '') {
+            const items = Array.isArray(itemsOverride) ? itemsOverride : brand.items;
+            const lines = [];
+
+            lines.push(lineSep44('='));
+            lines.push(center44((appState.storeName || 'ESTOQUE').toUpperCase()));
+            lines.push(center44(`DATA: ${formatDateBR(appState.countDate)}${subtitleLabel ? ' - ' + subtitleLabel.toUpperCase() : ''}`));
+            lines.push(lineSep44('-'));
+            lines.push(padRight44(`MARCA: ${String(brand.name || '').toUpperCase()}`));
+            lines.push(padRight44('PRODUTO                  SEC  EST  TOT'));
+            lines.push(lineSep44('-'));
+
+            let secTotal = 0;
+            let estTotal = 0;
+
+            if (!items || items.length === 0) {
+                lines.push(center44('NENHUM PRODUTO'));
+            } else {
+                items.forEach((item, idx) => {
+                    const sec = Number(item.sectionQty) || 0;
+                    const est = Number(item.stockQty) || 0;
+                    const tot = sec + est;
+                    secTotal += sec;
+                    estTotal += est;
+
+                    const prefix = `${idx + 1}. `;
+                    const fullName = `${prefix}${item.name || '(Sem nome)'}`;
+                    const nameLines = wrap44(fullName, 24);
+                    const secStr = String(sec).padStart(4, ' ');
+                    const estStr = String(est).padStart(4, ' ');
+                    const totStr = String(tot).padStart(5, ' ');
+
+                    lines.push(padRight44(nameLines[0], 25) + `${secStr} ${estStr}${totStr}`);
+                    for (let k = 1; k < nameLines.length; k++) {
+                        lines.push(padRight44('  ' + nameLines[k]));
+                    }
+                    if (item.code) {
+                        lines.push(padRight44(`  COD: ${item.code}`));
+                    }
+                });
+            }
+
+            const grandTotal = secTotal + estTotal;
+            lines.push(lineSep44('-'));
+            lines.push(padRight44('SOMA SECAO:', 31) + String(secTotal).padStart(13, ' '));
+            lines.push(padRight44('SOMA ESTOQUE:', 31) + String(estTotal).padStart(13, ' '));
+            lines.push(padRight44('TOTAL GERAL:', 31) + String(grandTotal).padStart(13, ' '));
+            lines.push(lineSep44('='));
+            lines.push('');
+
+            return lines.join('\n');
+        }
+
+        function openThermal44ModalWithText(text, subtitle) {
+            const modal = document.getElementById('thermal-44col-modal');
+            const preview = document.getElementById('thermal-44col-preview');
+            const printArea = document.getElementById('thermal-44col-print-area');
+            const subEl = document.getElementById('thermal-44col-subtitle');
+
+            if (!modal || !preview || !printArea) return;
+            preview.textContent = text;
+            printArea.textContent = text;
+            if (subEl) subEl.textContent = subtitle || 'Prévia formatada em 44 colunas';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.closeThermal44ColModal = function() {
+            const modal = document.getElementById('thermal-44col-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.printThermal44ColNow = function() {
+            document.body.classList.add('printing-thermal-44col');
+            window.print();
+            setTimeout(() => {
+                document.body.classList.remove('printing-thermal-44col');
+            }, 300);
+        };
+
+        window.copyThermal44ColText = function() {
+            const text = document.getElementById('thermal-44col-preview')?.textContent || '';
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('Texto de 44 colunas copiado!', 'success');
+                }).catch(() => {
+                    showToast('Não foi possível copiar automaticamente.', 'info');
+                });
+            }
+        };
+
+        window.openThermal44ColBrand = function(brandId) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+            const text = formatBrandThermal44Col(brand);
+            openThermal44ModalWithText(text, `Marca: ${brand.name} • 44 colunas`);
+        };
+
+        window.openThermal44ColSelected = function(brandId) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+            const selectedSet = getSelectedSet(brandId);
+            if (!selectedSet || selectedSet.size === 0) {
+                showToast('Selecione ao menos um produto para imprimir na térmica 44col.', 'error');
+                return;
+            }
+            const chosenItems = brand.items.filter(item => selectedSet.has(item.id));
+            const text = formatBrandThermal44Col(brand, chosenItems, 'Selecionados');
+            openThermal44ModalWithText(text, `${chosenItems.length} selecionado(s) • 44 colunas`);
+        };
+
+        window.openThermal44ColAllBrands = function() {
+            if (appState.brands.length === 0) {
+                showToast('Adicione pelo menos uma marca antes de imprimir.', 'error');
+                return;
+            }
+            const blocks = appState.brands.map(b => formatBrandThermal44Col(b));
+            openThermal44ModalWithText(blocks.join('\n'), `Todas as marcas (${appState.brands.length}) • 44 colunas`);
+        };
 
         // =========================================================================
         // IMPORTAÇÃO CSV (SHARPSIS)
@@ -819,7 +1102,6 @@
             const delimiter = detectCsvDelimiter(cleanText);
             const firstRow = parseCsvLine(lines[0], delimiter);
 
-            // Detecta se a primeira linha é cabeçalho textual ou já dados
             const looksLikeHeader = firstRow.some(cell =>
                 /nome|descr|prod|cod|ref|marca|fabr|estoq|saldo|qtd|quant|preco|preço|valor/i.test(cell)
             );
@@ -939,7 +1221,6 @@
             if (raw === undefined || raw === null) return 0;
             let s = String(raw).trim().replace(/[R$\s]/g, '');
             if (!s) return 0;
-            // Se tiver vírgula como decimal (ex: 1.234,56 ou 49,90)
             if (s.includes(',')) {
                 s = s.replace(/\./g, '').replace(',', '.');
             }
@@ -963,6 +1244,15 @@
             let importedCount = 0;
             let updatedCount = 0;
 
+            const brandMap = new Map();
+            const codeMap = new Map();
+            appState.brands.forEach(b => {
+                brandMap.set(b.name.toLowerCase(), b);
+                b.items.forEach(it => {
+                    if (it.code) codeMap.set(it.code.trim().toLowerCase(), it);
+                });
+            });
+
             parsedCsvData.rows.forEach((row) => {
                 const prodName = nameColIdx >= 0 ? String(row[headers[nameColIdx]] || '').trim() : '';
                 const prodCode = codeColIdx >= 0 ? String(row[headers[codeColIdx]] || '').trim() : '';
@@ -974,8 +1264,8 @@
                 const rawStock = zeroStock ? 0 : (stockColIdx >= 0 ? Math.max(0, Math.round(parseBrazilianNumber(row[headers[stockColIdx]]))) : 0);
                 const rawPrice = priceColIdx >= 0 ? Math.max(0, Number(parseBrazilianNumber(row[headers[priceColIdx]]).toFixed(2))) : null;
 
-                // Procura ou cria a marca
-                let brand = appState.brands.find(b => b.name.toLowerCase() === brandName.toLowerCase());
+                const bKey = brandName.toLowerCase();
+                let brand = brandMap.get(bKey);
                 if (!brand) {
                     brand = {
                         id: 'brand_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
@@ -983,19 +1273,11 @@
                         items: []
                     };
                     appState.brands.push(brand);
+                    brandMap.set(bKey, brand);
                 }
 
-                // Verifica duplicado pelo código (se houver código)
-                let existingItem = null;
-                if (updateExisting && prodCode) {
-                    for (const b of appState.brands) {
-                        const found = b.items.find(it => it.code && it.code.trim().toLowerCase() === prodCode.toLowerCase());
-                        if (found) {
-                            existingItem = found;
-                            break;
-                        }
-                    }
-                }
+                const codeKey = prodCode ? prodCode.toLowerCase() : '';
+                const existingItem = updateExisting && codeKey ? codeMap.get(codeKey) : null;
 
                 if (existingItem) {
                     if (prodName) existingItem.name = prodName;
@@ -1004,7 +1286,7 @@
                     if (rawPrice !== null && rawPrice > 0) existingItem.price = rawPrice;
                     updatedCount++;
                 } else {
-                    brand.items.push({
+                    const newItem = {
                         id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 100000),
                         name: prodName || prodCode,
                         code: prodCode,
@@ -1012,7 +1294,9 @@
                         sectionQty: 0,
                         stockQty: rawStock,
                         price: rawPrice !== null ? rawPrice : 0
-                    });
+                    };
+                    brand.items.push(newItem);
+                    if (codeKey) codeMap.set(codeKey, newItem);
                     importedCount++;
                 }
             });
@@ -1054,13 +1338,13 @@
             if (!tabEstoque || !tabPrecos || !viewEstoque || !viewPrecos) return;
 
             if (appState.activeModule === 'precos') {
-                tabEstoque.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
-                tabPrecos.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer bg-emerald-600 text-white shadow-sm';
+                tabEstoque.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+                tabPrecos.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-emerald-600 text-white shadow-sm';
                 viewEstoque.classList.add('hidden');
                 viewPrecos.classList.remove('hidden');
             } else {
-                tabEstoque.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer bg-blue-600 text-white shadow-sm';
-                tabPrecos.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 transition-all cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
+                tabEstoque.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-blue-600 text-white shadow-sm';
+                tabPrecos.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
                 viewEstoque.classList.remove('hidden');
                 viewPrecos.classList.add('hidden');
             }
@@ -1085,10 +1369,14 @@
                 saveStateToFirebase();
             });
 
+            window.addEventListener('beforeunload', () => {
+                persistLocalCache();
+            });
+
             document.addEventListener('click', (e) => {
                 const wrapper = document.getElementById('tools-dropdown-wrapper');
                 const menu = document.getElementById('tools-menu');
-                if (wrapper && !wrapper.contains(e.target)) {
+                if (wrapper && menu && !wrapper.contains(e.target)) {
                     menu.classList.add('hidden');
                 }
             });
@@ -1189,34 +1477,91 @@
         };
 
         // =========================================================================
-        // BUSCA / FILTRO POR NOME E SELEÇÃO PARA IMPRESSÃO SEPARADA
+        // BUSCA / FILTRO POR NOME E SELEÇÃO PARA IMPRESSÃO SEPARADA (SUPER RÁPIDO)
         // =========================================================================
+        function applyBrandFilterDOM(brandId) {
+            const brand = appState.brands.find(b => b.id === brandId);
+            if (!brand) return;
+
+            const rawQuery = searchFilterByBrand[brandId] || '';
+            const filterLower = rawQuery.trim().toLowerCase();
+            let visibleCount = 0;
+
+            const matchedIds = new Set();
+            for (let i = 0; i < brand.items.length; i++) {
+                const item = brand.items[i];
+                const matches = !filterLower ||
+                    (item.name || '').toLowerCase().includes(filterLower) ||
+                    (item.brandName || brand.name || '').toLowerCase().includes(filterLower);
+                if (matches) {
+                    matchedIds.add(item.id);
+                    visibleCount++;
+                }
+            }
+
+            const rows = document.querySelectorAll(`[data-filter-brand="${brandId}"]`);
+            for (let i = 0; i < rows.length; i++) {
+                const el = rows[i];
+                const itemId = el.getAttribute('data-item-id');
+                el.classList.toggle('hidden', !matchedIds.has(itemId));
+            }
+
+            const statuses = document.querySelectorAll(`[data-filter-status="${brandId}"]`);
+            const statusHtml = filterLower
+                ? `Exibindo <strong>${visibleCount}</strong> de ${brand.items.length}`
+                : `${brand.items.length} produto(s)`;
+            for (let i = 0; i < statuses.length; i++) {
+                statuses[i].innerHTML = statusHtml;
+            }
+
+            const clears = document.querySelectorAll(`[data-filter-clear="${brandId}"]`);
+            const hideClear = !rawQuery.trim();
+            for (let i = 0; i < clears.length; i++) {
+                clears[i].classList.toggle('hidden', hideClear);
+            }
+        }
+
         window.updateBrandSearch = function(brandId, query) {
             searchFilterByBrand[brandId] = query;
-            renderWorkspace();
-            setTimeout(() => {
-                const searchInput = document.querySelector(`[data-brand-search-input="${brandId}"]`);
-                if (searchInput && document.activeElement !== searchInput) {
-                    searchInput.focus();
-                    const len = searchInput.value.length;
-                    searchInput.setSelectionRange(len, len);
-                }
-            }, 0);
+            applyBrandFilterDOM(brandId);
         };
 
         window.clearBrandSearch = function(brandId) {
             searchFilterByBrand[brandId] = '';
-            renderWorkspace();
+            const inputs = document.querySelectorAll(`[data-brand-search-input="${brandId}"]`);
+            for (let i = 0; i < inputs.length; i++) {
+                inputs[i].value = '';
+            }
+            applyBrandFilterDOM(brandId);
         };
 
         window.toggleItemSelection = function(brandId, itemId) {
             const setSel = getSelectedSet(brandId);
-            if (setSel.has(itemId)) {
-                setSel.delete(itemId);
-            } else {
+            const checked = !setSel.has(itemId);
+            if (checked) {
                 setSel.add(itemId);
+            } else {
+                setSel.delete(itemId);
             }
-            updateSelectionCountersDOM(brandId);
+
+            const counters = document.querySelectorAll(`[data-selected-count="${brandId}"]`);
+            for (let i = 0; i < counters.length; i++) {
+                counters[i].textContent = setSel.size;
+            }
+
+            const cbs = document.querySelectorAll(`[data-item-select-id="${itemId}"]`);
+            for (let i = 0; i < cbs.length; i++) {
+                cbs[i].checked = checked;
+            }
+
+            const cards = document.querySelectorAll(`[data-select-card-id="${itemId}"]`);
+            for (let i = 0; i < cards.length; i++) {
+                const card = cards[i];
+                card.classList.toggle('border-indigo-400', checked);
+                card.classList.toggle('ring-2', checked);
+                card.classList.toggle('ring-indigo-100', checked);
+                card.classList.toggle('bg-indigo-50/40', checked);
+            }
         };
 
         window.selectAllBrandItems = function(brandId, select = true) {
@@ -1225,28 +1570,33 @@
             const setSel = getSelectedSet(brandId);
             setSel.clear();
             if (select) {
-                brand.items.forEach(it => setSel.add(it.id));
+                for (let i = 0; i < brand.items.length; i++) {
+                    setSel.add(brand.items[i].id);
+                }
             }
-            renderWorkspace();
+
+            const counters = document.querySelectorAll(`[data-selected-count="${brandId}"]`);
+            for (let i = 0; i < counters.length; i++) {
+                counters[i].textContent = setSel.size;
+            }
+
+            const cbs = document.querySelectorAll(`[data-item-select-brand="${brandId}"]`);
+            for (let i = 0; i < cbs.length; i++) {
+                cbs[i].checked = select;
+            }
+
+            const cards = document.querySelectorAll(`[data-select-card-brand="${brandId}"]`);
+            for (let i = 0; i < cards.length; i++) {
+                const card = cards[i];
+                card.classList.toggle('border-indigo-400', select);
+                card.classList.toggle('ring-2', select);
+                card.classList.toggle('ring-indigo-100', select);
+                card.classList.toggle('bg-indigo-50/40', select);
+            }
         };
 
-        function updateSelectionCountersDOM(brandId) {
-            const count = getSelectedSet(brandId).size;
-            document.querySelectorAll(`[data-selected-count="${brandId}"]`).forEach(el => {
-                el.textContent = count;
-            });
-            const brand = appState.brands.find(b => b.id === brandId);
-            if (!brand) return;
-            const setSel = getSelectedSet(brandId);
-            brand.items.forEach(item => {
-                document.querySelectorAll(`[data-item-select="${brandId}_${item.id}"]`).forEach(cb => {
-                    cb.checked = setSel.has(item.id);
-                });
-            });
-        }
-
         // =========================================================================
-        // GERENCIAMENTO DE PRODUTOS
+        // GERENCIAMENTO DE PRODUTOS (SEM RE-RENDERIZAR A TELA A CADA TECLA)
         // =========================================================================
         window.addProductRow = function(brandId, focusNew = true) {
             const brand = appState.brands.find(b => b.id === brandId);
@@ -1268,12 +1618,15 @@
             renderTabs();
 
             if (focusNew) {
-                setTimeout(() => {
+                requestAnimationFrame(() => {
                     const inputs = document.querySelectorAll(`[data-item-name="${newItemId}"]`);
-                    inputs.forEach(inp => {
-                        if (inp.offsetParent !== null) inp.focus();
-                    });
-                }, 60);
+                    for (let i = 0; i < inputs.length; i++) {
+                        if (inputs[i].offsetParent !== null) {
+                            inputs[i].focus();
+                            break;
+                        }
+                    }
+                });
             }
         };
 
@@ -1306,14 +1659,10 @@
                 item[field] = value;
             }
 
-            document.querySelectorAll(`[data-item-${field}="${itemId}"]`).forEach(el => {
-                if (el !== document.activeElement) {
-                    el.value = item[field];
-                }
-            });
-
             saveStateToFirebase();
-            updateTotalsDOM(brandId, itemId);
+            if (field === 'sectionQty' || field === 'stockQty') {
+                scheduleTotalsDOM(brandId, itemId);
+            }
         };
 
         window.adjustQuantity = function(brandId, itemId, field, delta) {
@@ -1326,13 +1675,22 @@
             const next = Math.max(0, current + delta);
             item[field] = next;
 
-            document.querySelectorAll(`[data-item-${field}="${itemId}"]`).forEach(el => {
-                el.value = next;
-            });
+            const inputs = document.querySelectorAll(`[data-item-${field}="${itemId}"]`);
+            for (let i = 0; i < inputs.length; i++) {
+                inputs[i].value = next;
+            }
 
             saveStateToFirebase();
-            updateTotalsDOM(brandId, itemId);
+            scheduleTotalsDOM(brandId, itemId);
         };
+
+        function scheduleTotalsDOM(brandId, itemId) {
+            if (totalsRafId) cancelAnimationFrame(totalsRafId);
+            totalsRafId = requestAnimationFrame(() => {
+                totalsRafId = null;
+                updateTotalsDOM(brandId, itemId);
+            });
+        }
 
         function updateTotalsDOM(brandId, itemId) {
             const brand = appState.brands.find(b => b.id === brandId);
@@ -1342,31 +1700,39 @@
                 const item = brand.items.find(i => i.id === itemId);
                 if (item) {
                     const rowTotal = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
-                    document.querySelectorAll(`[data-row-total="${itemId}"]`).forEach(el => {
-                        el.textContent = rowTotal;
-                    });
+                    const rowTotals = document.querySelectorAll(`[data-row-total="${itemId}"]`);
+                    for (let i = 0; i < rowTotals.length; i++) {
+                        rowTotals[i].textContent = rowTotal;
+                    }
                 }
             }
 
             const totals = calculateBrandTotals(brand);
-            document.querySelectorAll(`[data-brand-sec-total="${brandId}"]`).forEach(el => el.textContent = totals.sectionTotal);
-            document.querySelectorAll(`[data-brand-stk-total="${brandId}"]`).forEach(el => el.textContent = totals.stockTotal);
-            document.querySelectorAll(`[data-brand-grand-total="${brandId}"]`).forEach(el => el.textContent = totals.grandTotal);
-            document.querySelectorAll(`[data-brand-items-count="${brandId}"]`).forEach(el => {
-                el.textContent = `${brand.items.length} ${brand.items.length === 1 ? 'produto' : 'produtos'}`;
-            });
-            
-            renderTabs();
+            const secEls = document.querySelectorAll(`[data-brand-sec-total="${brandId}"]`);
+            for (let i = 0; i < secEls.length; i++) secEls[i].textContent = totals.sectionTotal;
+
+            const stkEls = document.querySelectorAll(`[data-brand-stk-total="${brandId}"]`);
+            for (let i = 0; i < stkEls.length; i++) stkEls[i].textContent = totals.stockTotal;
+
+            const grandEls = document.querySelectorAll(`[data-brand-grand-total="${brandId}"]`);
+            for (let i = 0; i < grandEls.length; i++) grandEls[i].textContent = totals.grandTotal;
+
+            const countEls = document.querySelectorAll(`[data-brand-items-count="${brandId}"]`);
+            const countText = `${brand.items.length} ${brand.items.length === 1 ? 'produto' : 'produtos'}`;
+            for (let i = 0; i < countEls.length; i++) countEls[i].textContent = countText;
+
+            const tabTotals = document.querySelectorAll(`[data-tab-total="${brandId}"]`);
+            for (let i = 0; i < tabTotals.length; i++) tabTotals[i].textContent = `(${totals.grandTotal})`;
         }
 
         function calculateBrandTotals(brand) {
             let sectionTotal = 0;
             let stockTotal = 0;
 
-            brand.items.forEach(item => {
-                sectionTotal += Number(item.sectionQty) || 0;
-                stockTotal += Number(item.stockQty) || 0;
-            });
+            for (let i = 0; i < brand.items.length; i++) {
+                sectionTotal += Number(brand.items[i].sectionQty) || 0;
+                stockTotal += Number(brand.items[i].stockQty) || 0;
+            }
 
             return {
                 sectionTotal,
@@ -1379,12 +1745,16 @@
         // RENDERIZAÇÃO RESPONSIVA
         // =========================================================================
         function renderAll() {
-            renderTabs();
-            renderWorkspace();
-            updateGlobalFooter();
-            if (appState.activeModule === 'precos') {
-                renderPriceChecker();
-            }
+            if (renderRafId) cancelAnimationFrame(renderRafId);
+            renderRafId = requestAnimationFrame(() => {
+                renderRafId = null;
+                renderTabs();
+                renderWorkspace();
+                updateGlobalFooter();
+                if (appState.activeModule === 'precos') {
+                    renderPriceChecker();
+                }
+            });
         }
 
         function renderTabs() {
@@ -1401,7 +1771,7 @@
             const isAllActive = appState.activeBrandId === 'ALL';
             html += `
                 <button onclick="selectBrand('ALL')" 
-                    class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shrink-0 cursor-pointer border ${
+                    class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 cursor-pointer border ${
                         isAllActive 
                         ? 'bg-slate-800 text-white border-slate-800 shadow-sm' 
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -1416,16 +1786,16 @@
                 const totals = calculateBrandTotals(brand);
                 html += `
                     <button onclick="selectBrand('${brand.id}')" 
-                        class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shrink-0 cursor-pointer border ${
+                        class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 cursor-pointer border ${
                             isActive 
                             ? 'bg-blue-600 text-white border-blue-600 shadow-sm' 
                             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                         }">
-                        <span class="text-[11px] px-1.5 py-0.5 rounded-md font-bold ${isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'}">
+                        <span data-tab-page="${brand.id}" class="text-[11px] px-1.5 py-0.5 rounded-md font-bold ${isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'}">
                             Pág. ${index + 1}
                         </span>
                         <span>${escapeHtml(brand.name)}</span>
-                        <span class="text-xs font-normal ${isActive ? 'text-blue-100' : 'text-slate-400'}">
+                        <span data-tab-total="${brand.id}" class="text-xs font-normal ${isActive ? 'text-blue-100' : 'text-slate-400'}">
                             (${totals.grandTotal})
                         </span>
                     </button>
@@ -1450,10 +1820,10 @@
                             Digite o nome de uma marca acima, importe um CSV do SharpSis ou crie sua primeira página de contagem.
                         </p>
                         <div class="flex flex-wrap items-center justify-center gap-2.5">
-                            <button onclick="document.getElementById('new-brand-input').focus()" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer">
+                            <button onclick="document.getElementById('new-brand-input').focus()" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
                                 Criar Primeira Marca
                             </button>
-                            <button onclick="openCsvImportModal()" class="min-h-[44px] bg-teal-600 hover:bg-teal-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer">
+                            <button onclick="openCsvImportModal()" class="min-h-[44px] bg-teal-600 hover:bg-teal-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
                                 Importar CSV (SharpSis)
                             </button>
                         </div>
@@ -1477,16 +1847,16 @@
                 const filterLower = filterQuery.toLowerCase();
                 const selectedSet = getSelectedSet(brand.id);
 
-                const indexedItems = brand.items.map((item, idx) => ({ item, originalIndex: idx }));
-                const filteredItems = filterLower
-                    ? indexedItems.filter(({ item }) =>
+                const indexedItems = brand.items.map((item, idx) => {
+                    const matches = !filterLower ||
                         (item.name || '').toLowerCase().includes(filterLower) ||
-                        (item.brandName || brand.name || '').toLowerCase().includes(filterLower)
-                    )
-                    : indexedItems;
+                        (item.brandName || brand.name || '').toLowerCase().includes(filterLower);
+                    return { item, originalIndex: idx, matches };
+                });
+                const visibleCount = indexedItems.filter(x => x.matches).length;
 
                 return `
-                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-all">
+                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <!-- Cabeçalho da Marca -->
                     <div class="bg-slate-50/90 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                         <div class="flex items-center justify-between sm:justify-start gap-2.5">
@@ -1496,26 +1866,32 @@
                                 </span>
                                 <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">${escapeHtml(brand.name)}</h3>
                             </div>
-                            <button onclick="promptRenameBrand('${brand.id}')" title="Renomear marca" class="min-w-[38px] min-h-[38px] flex items-center justify-center text-slate-500 hover:text-blue-600 rounded-xl hover:bg-blue-50 transition-colors shrink-0">
+                            <button onclick="promptRenameBrand('${brand.id}')" title="Renomear marca" class="min-w-[38px] min-h-[38px] flex items-center justify-center text-slate-500 hover:text-blue-600 rounded-xl hover:bg-blue-50 shrink-0">
                                 <i class="fa-solid fa-pen-to-square"></i>
                             </button>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
+                            <button onclick="openThermal44ColBrand('${brand.id}')" 
+                                class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm cursor-pointer">
+                                <i class="fa-solid fa-receipt"></i>
+                                <span>Térmica 44col</span>
+                            </button>
+
                             <button onclick="generateSelectedBrandPDF('${brand.id}')" 
-                                class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
+                                class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm cursor-pointer">
                                 <i class="fa-solid fa-print"></i>
                                 <span>PDF Selecionados (<span data-selected-count="${brand.id}">${selectedSet.size}</span>)</span>
                             </button>
 
                             <button onclick="generateSingleBrandPDF('${brand.id}')" 
-                                class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
+                                class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm cursor-pointer">
                                 <i class="fa-solid fa-file-pdf text-base"></i>
                                 <span>Baixar PDF da Marca</span>
                             </button>
 
                             <button onclick="promptDeleteBrand('${brand.id}')" title="Excluir esta marca"
-                                class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 font-medium px-3 py-2 rounded-xl text-xs sm:text-sm transition-colors cursor-pointer shrink-0">
+                                class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 font-medium px-3 py-2 rounded-xl text-xs sm:text-sm cursor-pointer shrink-0">
                                 <i class="fa-solid fa-trash-can"></i>
                                 <span class="hidden sm:inline">Remover</span>
                             </button>
@@ -1530,24 +1906,22 @@
                                 value="${escapeHtml(filterQuery)}"
                                 oninput="updateBrandSearch('${brand.id}', this.value)"
                                 placeholder="Buscar ou filtrar produto por nome..."
-                                class="w-full min-h-[40px] pl-9 pr-8 py-1.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm text-slate-800 transition-all">
+                                class="w-full min-h-[40px] pl-9 pr-8 py-1.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm text-slate-800">
                             <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            ${filterQuery ? `
-                                <button type="button" onclick="clearBrandSearch('${brand.id}')" title="Limpar filtro"
-                                    class="text-slate-400 hover:text-slate-700 absolute right-2.5 top-1/2 -translate-y-1/2 text-xs">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
-                            ` : ''}
+                            <button type="button" data-filter-clear="${brand.id}" onclick="clearBrandSearch('${brand.id}')" title="Limpar filtro"
+                                class="text-slate-400 hover:text-slate-700 absolute right-2.5 top-1/2 -translate-y-1/2 text-xs ${filterQuery ? '' : 'hidden'}">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
                         </div>
 
                         <div class="flex items-center justify-between sm:justify-end gap-2 text-xs">
-                            <span class="text-slate-500">
-                                ${filterLower ? `Exibindo <strong>${filteredItems.length}</strong> de ${brand.items.length}` : `${brand.items.length} produto(s)`}
+                            <span data-filter-status="${brand.id}" class="text-slate-500">
+                                ${filterLower ? `Exibindo <strong>${visibleCount}</strong> de ${brand.items.length}` : `${brand.items.length} produto(s)`}
                             </span>
-                            <button type="button" onclick="selectAllBrandItems('${brand.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition-colors cursor-pointer">
+                            <button type="button" onclick="selectAllBrandItems('${brand.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">
                                 Marcar todos
                             </button>
-                            <button type="button" onclick="selectAllBrandItems('${brand.id}', false)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium transition-colors cursor-pointer">
+                            <button type="button" onclick="selectAllBrandItems('${brand.id}', false)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium cursor-pointer">
                                 Desmarcar
                             </button>
                         </div>
@@ -1555,22 +1929,21 @@
 
                     <!-- VISÃO MOBILE (< 768px) -->
                     <div class="block md:hidden p-3 space-y-3 bg-slate-50/40">
-                        ${filteredItems.length === 0 ? `
+                        ${indexedItems.length === 0 ? `
                             <div class="py-8 px-4 text-center text-slate-400 text-sm bg-white rounded-xl border border-dashed border-slate-200">
-                                ${filterLower
-                                    ? `Nenhum produto encontrado com o nome "<strong>${escapeHtml(filterQuery)}</strong>".`
-                                    : 'Nenhum produto cadastrado nesta marca.<br>Toque em <strong>"+ Adicionar Produto"</strong> abaixo.'}
+                                Nenhum produto cadastrado nesta marca.<br>Toque em <strong>"+ Adicionar Produto"</strong> abaixo.
                             </div>
-                        ` : filteredItems.map(({ item, originalIndex }) => {
+                        ` : indexedItems.map(({ item, originalIndex, matches }) => {
                             const itemTotal = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
                             const isChecked = selectedSet.has(item.id);
                             return `
-                            <div class="bg-white rounded-2xl border ${isChecked ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200'} p-3.5 shadow-sm space-y-3 transition-all">
+                            <div data-filter-brand="${brand.id}" data-select-card-brand="${brand.id}" data-select-card-id="${item.id}" data-item-id="${item.id}"
+                                class="bg-white rounded-2xl border ${isChecked ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200'} p-3.5 shadow-sm space-y-3 ${matches ? '' : 'hidden'}">
                                 <div class="flex items-start gap-2">
                                     <div class="flex flex-col items-center gap-1.5 pt-1 shrink-0">
                                         <input type="checkbox"
                                             title="Selecionar para imprimir"
-                                            data-item-select="${brand.id}_${item.id}"
+                                            data-item-select-brand="${brand.id}" data-item-select-id="${item.id}" data-item-id="${item.id}"
                                             ${isChecked ? 'checked' : ''}
                                             onchange="toggleItemSelection('${brand.id}', '${item.id}')"
                                             class="w-5 h-5 rounded accent-indigo-600 cursor-pointer">
@@ -1601,7 +1974,7 @@
                                         </div>
                                     </div>
                                     <button type="button" onclick="removeProductRow('${brand.id}', '${item.id}')" title="Remover produto"
-                                        class="w-10 h-10 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center shrink-0 transition-colors">
+                                        class="w-10 h-10 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center shrink-0">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
                                 </div>
@@ -1689,23 +2062,22 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-sm">
-                                ${filteredItems.length === 0 ? `
+                                ${indexedItems.length === 0 ? `
                                     <tr>
                                         <td colspan="9" class="py-8 text-center text-slate-400">
-                                            ${filterLower
-                                                ? `Nenhum produto encontrado com o nome "<strong>${escapeHtml(filterQuery)}</strong>".`
-                                                : 'Nenhum produto nesta marca. Clique em <strong>"+ Adicionar Produto"</strong> abaixo.'}
+                                            Nenhum produto nesta marca. Clique em <strong>"+ Adicionar Produto"</strong> abaixo.
                                         </td>
                                     </tr>
-                                ` : filteredItems.map(({ item, originalIndex }) => {
+                                ` : indexedItems.map(({ item, originalIndex, matches }) => {
                                     const itemTotal = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
                                     const isChecked = selectedSet.has(item.id);
                                     return `
-                                    <tr class="hover:bg-slate-50/80 transition-colors group ${isChecked ? 'bg-indigo-50/40' : ''}">
+                                    <tr data-filter-brand="${brand.id}" data-select-card-brand="${brand.id}" data-select-card-id="${item.id}" data-item-id="${item.id}"
+                                        class="hover:bg-slate-50/80 group ${isChecked ? 'bg-indigo-50/40' : ''} ${matches ? '' : 'hidden'}">
                                         <td class="py-2.5 px-3 text-center">
                                             <input type="checkbox"
                                                 title="Selecionar produto para impressão separada"
-                                                data-item-select="${brand.id}_${item.id}"
+                                                data-item-select-brand="${brand.id}" data-item-select-id="${item.id}" data-item-id="${item.id}"
                                                 ${isChecked ? 'checked' : ''}
                                                 onchange="toggleItemSelection('${brand.id}', '${item.id}')"
                                                 class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
@@ -1720,7 +2092,7 @@
                                                 oninput="updateProductField('${brand.id}', '${item.id}', 'name', this.value)"
                                                 onkeydown="handleRowKeydown(event, '${brand.id}')"
                                                 placeholder="Ex: Camiseta Polo M..."
-                                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-800 font-medium transition-all">
+                                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-800 font-medium">
                                         </td>
                                         <td class="py-2.5 px-3">
                                             <input type="text" 
@@ -1729,7 +2101,7 @@
                                                 oninput="updateProductField('${brand.id}', '${item.id}', 'brandName', this.value)"
                                                 onkeydown="handleRowKeydown(event, '${brand.id}')"
                                                 placeholder="Marca"
-                                                class="w-full px-2.5 py-2 bg-blue-50/40 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 font-medium text-xs transition-all">
+                                                class="w-full px-2.5 py-2 bg-blue-50/40 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 font-medium text-xs">
                                         </td>
                                         <td class="py-2.5 px-3">
                                             <input type="text" 
@@ -1738,12 +2110,12 @@
                                                 oninput="updateProductField('${brand.id}', '${item.id}', 'code', this.value)"
                                                 onkeydown="handleRowKeydown(event, '${brand.id}')"
                                                 placeholder="Cód / Ref"
-                                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 font-mono text-sm transition-all">
+                                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 font-mono text-sm">
                                         </td>
                                         <td class="py-2.5 px-3">
                                             <div class="flex items-center justify-center gap-1">
                                                 <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', -1)" 
-                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors shrink-0">-</button>
+                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0">-</button>
                                                 <input type="number" min="0" 
                                                     data-item-sectionQty="${item.id}"
                                                     value="${item.sectionQty}"
@@ -1752,13 +2124,13 @@
                                                     onkeydown="handleRowKeydown(event, '${brand.id}')"
                                                     class="w-14 text-center py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-semibold text-slate-800">
                                                 <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', 1)" 
-                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors shrink-0">+</button>
+                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0">+</button>
                                             </div>
                                         </td>
                                         <td class="py-2.5 px-3">
                                             <div class="flex items-center justify-center gap-1">
                                                 <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', -1)" 
-                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors shrink-0">-</button>
+                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0">-</button>
                                                 <input type="number" min="0" 
                                                     data-item-stockQty="${item.id}"
                                                     value="${item.stockQty}"
@@ -1767,7 +2139,7 @@
                                                     onkeydown="handleRowKeydown(event, '${brand.id}')"
                                                     class="w-14 text-center py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-semibold text-slate-800">
                                                 <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', 1)" 
-                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition-colors shrink-0">+</button>
+                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0">+</button>
                                             </div>
                                         </td>
                                         <td class="py-2.5 px-4 text-center bg-blue-50/30">
@@ -1777,7 +2149,7 @@
                                         </td>
                                         <td class="py-2.5 px-3 text-center">
                                             <button type="button" onclick="removeProductRow('${brand.id}', '${item.id}')" title="Remover linha"
-                                                class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                                                class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg">
                                                 <i class="fa-solid fa-trash"></i>
                                             </button>
                                         </td>
@@ -1815,7 +2187,7 @@
 
                     <div class="bg-slate-50 px-4 sm:px-6 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
                         <button type="button" onclick="addProductRow('${brand.id}', true)" 
-                            class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-sm transition-all cursor-pointer">
+                            class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-sm cursor-pointer">
                             <i class="fa-solid fa-plus"></i>
                             <span>Adicionar Produto</span>
                         </button>
@@ -1862,7 +2234,7 @@
             const nameEl = document.getElementById('price-check-name');
             if (codeEl) codeEl.value = '';
             if (nameEl) nameEl.value = '';
-            renderPriceChecker();
+            filterPriceCheckerDOM();
         };
 
         window.updateProductPrice = function(brandId, itemId, rawValue) {
@@ -1870,40 +2242,56 @@
             const brand = appState.brands.find(b => b.id === brandId);
             const item = brand ? brand.items.find(i => i.id === itemId) : null;
             if (item) {
-                document.querySelectorAll(`[data-price-formatted="${itemId}"]`).forEach(el => {
-                    el.textContent = formatBRL(item.price);
-                });
+                const formattedEls = document.querySelectorAll(`[data-price-formatted="${itemId}"]`);
+                const formatted = formatBRL(item.price);
+                for (let i = 0; i < formattedEls.length; i++) {
+                    formattedEls[i].textContent = formatted;
+                }
             }
         };
 
-        window.renderPriceChecker = function() {
-            const resultsContainer = document.getElementById('price-checker-results');
+        window.filterPriceCheckerDOM = function() {
             const spotlightBox = document.getElementById('price-spotlight-box');
-            if (!resultsContainer || !spotlightBox) return;
+            if (!spotlightBox) return;
 
             const codeQuery = (document.getElementById('price-check-code')?.value || '').trim().toLowerCase();
             const nameQuery = (document.getElementById('price-check-name')?.value || '').trim().toLowerCase();
 
             const allProducts = getAllFlatProducts();
-            const filtered = allProducts.filter(({ tabBrandName, item }) => {
+            const matchingIds = new Set();
+            let firstMatch = null;
+
+            for (let i = 0; i < allProducts.length; i++) {
+                const entry = allProducts[i];
+                const { tabBrandName, item } = entry;
                 const itemCode = (item.code || '').toLowerCase();
                 const itemName = (item.name || '').toLowerCase();
                 const itemBrand = (item.brandName || tabBrandName || '').toLowerCase();
 
                 const matchesCode = !codeQuery || itemCode.includes(codeQuery);
                 const matchesName = !nameQuery || itemName.includes(nameQuery) || itemBrand.includes(nameQuery);
-                return matchesCode && matchesName;
-            });
+                if (matchesCode && matchesName) {
+                    matchingIds.add(item.id);
+                    if (!firstMatch) firstMatch = entry;
+                }
+            }
 
-            if ((codeQuery || nameQuery) && filtered.length > 0) {
-                const top = filtered[0];
+            const rows = document.querySelectorAll('[data-price-row-id]');
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i];
+                const id = row.getAttribute('data-price-row-id');
+                row.classList.toggle('hidden', !matchingIds.has(id));
+            }
+
+            if ((codeQuery || nameQuery) && firstMatch) {
+                const top = firstMatch;
                 const displayBrand = top.item.brandName || top.tabBrandName;
                 spotlightBox.classList.remove('hidden');
                 spotlightBox.innerHTML = `
                     <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="space-y-0.5">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                                <i class="fa-solid fa-circle-check mr-1"></i> ${filtered.length} ${filtered.length === 1 ? 'produto encontrado' : 'produtos encontrados'} — Destaque
+                                <i class="fa-solid fa-circle-check mr-1"></i> ${matchingIds.size} ${matchingIds.size === 1 ? 'produto encontrado' : 'produtos encontrados'} — Destaque
                             </span>
                             <div class="text-lg font-extrabold text-slate-900">${escapeHtml(top.item.name || '(Sem nome)')}</div>
                             <div class="text-xs text-slate-600 flex flex-wrap gap-3">
@@ -1918,7 +2306,7 @@
                         </div>
                     </div>
                 `;
-            } else if ((codeQuery || nameQuery) && filtered.length === 0) {
+            } else if ((codeQuery || nameQuery) && matchingIds.size === 0) {
                 spotlightBox.classList.remove('hidden');
                 spotlightBox.innerHTML = `
                     <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-800 flex items-center gap-2.5">
@@ -1930,23 +2318,30 @@
                 spotlightBox.classList.add('hidden');
                 spotlightBox.innerHTML = '';
             }
+        };
 
-            if (filtered.length === 0) {
+        window.renderPriceChecker = function() {
+            const resultsContainer = document.getElementById('price-checker-results');
+            if (!resultsContainer) return;
+
+            const allProducts = getAllFlatProducts();
+            if (allProducts.length === 0) {
                 resultsContainer.innerHTML = `
                     <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">
                         Nenhum produto disponível para exibir.
                     </div>
                 `;
+                filterPriceCheckerDOM();
                 return;
             }
 
             resultsContainer.innerHTML = `
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                     <div class="block md:hidden p-3 space-y-2.5 bg-slate-50/40">
-                        ${filtered.map(({ brandId, tabBrandName, item }) => {
+                        ${allProducts.map(({ brandId, tabBrandName, item }) => {
                             const displayBrand = item.brandName || tabBrandName;
                             return `
-                            <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
+                            <div data-price-row-id="${item.id}" class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="min-w-0">
                                         <div class="font-bold text-slate-900 truncate">${escapeHtml(item.name || '(Sem nome)')}</div>
@@ -1986,11 +2381,11 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-sm">
-                                ${filtered.map(({ brandId, tabBrandName, item }) => {
+                                ${allProducts.map(({ brandId, tabBrandName, item }) => {
                                     const displayBrand = item.brandName || tabBrandName;
                                     const totalQty = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
                                     return `
-                                    <tr class="hover:bg-emerald-50/30 transition-colors">
+                                    <tr data-price-row-id="${item.id}" class="hover:bg-emerald-50/30">
                                         <td class="py-3 px-4 font-mono font-semibold text-slate-700">${escapeHtml(item.code || '-')}</td>
                                         <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(item.name || '(Sem nome)')}</td>
                                         <td class="py-3 px-4 text-blue-700 font-medium">${escapeHtml(displayBrand)}</td>
@@ -2014,6 +2409,7 @@
                     </div>
                 </div>
             `;
+            filterPriceCheckerDOM();
         };
 
         function updateGlobalFooter() {
@@ -2024,17 +2420,18 @@
             let totalItems = 0;
             let grandTotalUnits = 0;
 
-            appState.brands.forEach(b => {
+            for (let i = 0; i < appState.brands.length; i++) {
+                const b = appState.brands[i];
                 totalItems += b.items.length;
                 const t = calculateBrandTotals(b);
                 grandTotalUnits += t.grandTotal;
-            });
+            }
 
             footerEl.textContent = `Resumo Geral: ${totalBrands} marca(s) • ${totalItems} produto(s) • ${grandTotalUnits} unidades`;
         }
 
         // =========================================================================
-        // GERAÇÃO DE PDF PARA IMPRESSÃO
+        // GERAÇÃO DE PDF PARA IMPRESSÃO (COM LOGO DO HEADER)
         // =========================================================================
         function formatDateBR(isoDate) {
             if (!isoDate) return '';
@@ -2043,25 +2440,25 @@
             return `${parts[2]}/${parts[1]}/${parts[0]}`;
         }
 
-        function renderBrandPageInPDF(doc, brand, pageNumber, totalPages, customItems = null, subtitleLabel = '') {
+        function renderBrandPageInPDF(doc, brand, pageNumber, totalPages, customItems = null, subtitleLabel = '', pdfLogoDataUrl = null) {
             const pageWidth = doc.internal.pageSize.getWidth();
             const margin = 14;
             let currentY = 14;
             const itemsToRender = Array.isArray(customItems) ? customItems : brand.items;
 
-            if (logoDataUrlForPDF) {
+            if (pdfLogoDataUrl) {
                 try {
-                    const imgProps = doc.getImageProperties(logoDataUrlForPDF);
+                    const imgProps = doc.getImageProperties(pdfLogoDataUrl);
                     const maxLogoHeight = 18;
                     const maxLogoWidth = 45;
-                    let logoW = imgProps.width;
-                    let logoH = imgProps.height;
+                    let logoW = imgProps.width || 40;
+                    let logoH = imgProps.height || 18;
 
                     const ratio = Math.min(maxLogoWidth / logoW, maxLogoHeight / logoH);
                     logoW = logoW * ratio;
                     logoH = logoH * ratio;
 
-                    doc.addImage(logoDataUrlForPDF, 'PNG', margin, currentY, logoW, logoH);
+                    doc.addImage(pdfLogoDataUrl, 'PNG', margin, currentY, logoW, logoH);
                     
                     const textStartX = margin + logoW + 6;
                     doc.setFont('helvetica', 'bold');
@@ -2221,8 +2618,9 @@
             try {
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const pdfLogo = getPDFLogoDataUrl();
 
-                renderBrandPageInPDF(doc, brand, 1, 1);
+                renderBrandPageInPDF(doc, brand, 1, 1, null, '', pdfLogo);
 
                 const safeBrandName = brand.name.replace(/[^a-zA-Z0-9À-ÿ_-]/g, '_');
                 const fileName = `Estoque_${safeBrandName}_${appState.countDate || 'contagem'}.pdf`;
@@ -2253,8 +2651,9 @@
             try {
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const pdfLogo = getPDFLogoDataUrl();
 
-                renderBrandPageInPDF(doc, brand, 1, 1, chosenItems, 'Itens Selecionados');
+                renderBrandPageInPDF(doc, brand, 1, 1, chosenItems, 'Itens Selecionados', pdfLogo);
 
                 const safeBrandName = brand.name.replace(/[^a-zA-Z0-9À-ÿ_-]/g, '_');
                 const fileName = `Estoque_Selecionados_${safeBrandName}_${appState.countDate || 'contagem'}.pdf`;
@@ -2276,12 +2675,13 @@
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
                 const totalPages = appState.brands.length;
+                const pdfLogo = getPDFLogoDataUrl();
 
                 appState.brands.forEach((brand, index) => {
                     if (index > 0) {
                         doc.addPage();
                     }
-                    renderBrandPageInPDF(doc, brand, index + 1, totalPages);
+                    renderBrandPageInPDF(doc, brand, index + 1, totalPages, null, '', pdfLogo);
                 });
 
                 const safeStoreName = (appState.storeName || 'Loja').replace(/[^a-zA-Z0-9À-ÿ_-]/g, '_');
@@ -2469,9 +2869,9 @@
 
             setTimeout(() => {
                 toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
         }
 
         function escapeHtml(text) {
