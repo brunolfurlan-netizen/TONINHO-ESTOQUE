@@ -4,17 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Sistema de Contagem de Estoque</title>
-    
-    <!-- Tailwind CSS para estilização responsiva e moderna -->
+
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Font Awesome para ícones intuitivos -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <!-- Fonte Inter do Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- jsPDF e jsPDF-AutoTable para geração de PDF profissional em formato de tabela -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
@@ -25,7 +18,6 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Previne zoom automático no iOS/Android ao focar inputs (font-size >= 16px no mobile) */
         @media (max-width: 767px) {
             input[type="text"],
             input[type="number"],
@@ -36,55 +28,23 @@
             }
         }
 
-        /* Oculta barra de rolagem mantendo funcionalidade touch nas abas */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Animações da Splash Screen */
-        @keyframes pulseGlow {
-            0%, 100% {
-                box-shadow: 0 0 25px rgba(59, 130, 246, 0.35), 0 10px 30px rgba(15, 23, 42, 0.4);
-                transform: scale(1);
-            }
-            50% {
-                box-shadow: 0 0 45px rgba(96, 165, 250, 0.65), 0 15px 35px rgba(15, 23, 42, 0.5);
-                transform: scale(1.03);
-            }
-        }
-
-        @keyframes floatLogo {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-
-        .splash-logo-card {
-            animation: pulseGlow 2.6s infinite ease-in-out, floatLogo 3.2s infinite ease-in-out;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
         .splash-exit {
             opacity: 0;
-            transform: scale(1.04);
             pointer-events: none;
         }
 
-        /* Animação suave para notificações */
         @keyframes slideIn {
-            from { transform: translateY(100%); opacity: 0; }
+            from { transform: translateY(16px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
         .toast-enter {
-            animation: slideIn 0.25s ease-out forwards;
+            animation: slideIn 0.2s ease-out forwards;
         }
 
-       /* Área dedicada para impressão térmica 44 colunas */
-        #thermal-44col-print-area {
-            display: none;
-        }
+        #thermal-44col-print-area { display: none; }
 
         @media print {
             @page {
@@ -117,15 +77,12 @@
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
 
-    <!-- Área de impressão térmica 44 colunas -->
     <pre id="thermal-44col-print-area" aria-hidden="true"></pre>
 
-    <!-- ===================================================================== -->
-    <!-- SPLASH SCREEN COM LOGO.PNG (E FALLBACK INTELIGENTE)                   -->
-    <!-- ===================================================================== -->
-    <div id="splash-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 flex flex-col items-center justify-center p-6 transition-all duration-500 ease-out">
+    <!-- SPLASH SCREEN LEVE -->
+    <div id="splash-screen" class="fixed inset-0 z-[100] bg-slate-900 flex flex-col items-center justify-center p-6 transition-opacity duration-300">
         <div class="relative z-10 flex flex-col items-center max-w-sm w-full text-center">
-            <div class="splash-logo-card w-32 h-32 sm:w-36 sm:h-36 rounded-3xl bg-white/95 p-4 flex items-center justify-center border border-white/20 mb-7 overflow-hidden">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-white p-3.5 flex items-center justify-center shadow-lg mb-6 overflow-hidden">
                 <img id="splash-logo-img" src="logo.png" alt="Logo da Loja" class="w-full h-full object-contain">
                 <div id="splash-logo-fallback" class="hidden flex-col items-center justify-center text-blue-600">
                     <i class="fa-solid fa-boxes-stacked text-4xl mb-1"></i>
@@ -133,25 +90,24 @@
                 </div>
             </div>
 
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-1.5">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-1">
                 Controle de Estoque
             </h1>
-            <p id="splash-status-text" class="text-sm text-blue-200/80 font-medium mb-6">
+            <p id="splash-status-text" class="text-sm text-slate-300 font-medium mb-5">
                 Conectando ao banco de dados...
             </p>
 
-            <div class="w-full max-w-[240px] h-2 bg-slate-800/90 rounded-full overflow-hidden p-0.5 border border-slate-700/60">
-                <div id="splash-progress-bar" class="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400 rounded-full transition-all duration-300 ease-out" style="width: 20%;"></div>
+            <div class="w-full max-w-[220px] h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div id="splash-progress-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 25%;"></div>
             </div>
         </div>
     </div>
 
-    <!-- Barra de Notificação (Toast) -->
     <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Modal Personalizado (Substitui confirm/alert nativos) -->
+    <!-- MODAL PERSONALIZADO -->
     <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 transform transition-all border border-slate-100">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 sm:p-6 border border-slate-100">
             <div class="flex items-center gap-3 mb-3">
                 <div id="modal-icon-bg" class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
                     <i id="modal-icon" class="fa-solid fa-triangle-exclamation"></i>
@@ -159,27 +115,25 @@
                 <h3 id="modal-title" class="text-lg font-bold text-slate-900">Confirmar Ação</h3>
             </div>
             <p id="modal-message" class="text-slate-600 text-sm mb-5 leading-relaxed">Tem certeza que deseja continuar?</p>
-            
+
             <div id="modal-input-container" class="mb-5 hidden">
                 <input type="text" id="modal-input" class="w-full px-3.5 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-base font-medium" placeholder="Digite o novo nome...">
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5">
-                <button id="modal-cancel-btn" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 sm:bg-transparent hover:bg-slate-100 transition-colors">
+                <button id="modal-cancel-btn" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
                     Cancelar
                 </button>
-                <button id="modal-confirm-btn" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 shadow-sm transition-colors">
+                <button id="modal-confirm-btn" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition-colors">
                     Confirmar
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL DE IMPRESSÃO TÉRMICA 44 COLUNAS                                 -->
-    <!-- ===================================================================== -->
+    <!-- MODAL TÉRMICA 44 COLUNAS -->
     <div id="thermal-44col-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 sm:p-6 border border-slate-200 my-auto">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 sm:p-6 border border-slate-200 my-auto">
             <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg shrink-0">
@@ -211,18 +165,16 @@
                 <button type="button" onclick="closeThermal44ColModal()" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
                     Fechar
                 </button>
-                <button type="button" onclick="printThermal44ColNow()" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition-colors cursor-pointer">
+                <button type="button" onclick="printThermal44ColNow()" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 transition-colors cursor-pointer">
                     <i class="fa-solid fa-print mr-1.5"></i> Imprimir (44 Col)
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL DE IMPORTAÇÃO CSV (SHARPSIS)                                    -->
-    <!-- ===================================================================== -->
+    <!-- MODAL IMPORTAÇÃO CSV (SHARPSIS) -->
     <div id="csv-import-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-5 sm:p-6 border border-slate-200 my-auto">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-5 sm:p-6 border border-slate-200 my-auto">
             <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-lg shrink-0">
@@ -230,7 +182,7 @@
                     </div>
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-900">Importar CSV (SharpSis)</h3>
-                        <p class="text-xs text-slate-500">Organiza marcas, produtos, saldos e preços direto no Firebase.</p>
+                        <p class="text-xs text-slate-500">Organiza marcas, produtos e saldos direto no Firebase.</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeCsvImportModal()" class="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center cursor-pointer">
@@ -239,7 +191,6 @@
             </div>
 
             <div class="mt-4 space-y-4">
-                <!-- Seleção do arquivo CSV -->
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">1. Selecione o arquivo .CSV exportado do SharpSis</label>
                     <input type="file" id="csv-file-input" accept=".csv,text/csv" onchange="handleCsvFileSelected(event)"
@@ -247,7 +198,6 @@
                     <p id="csv-file-summary" class="text-xs text-slate-400 mt-1">Nenhum arquivo carregado ainda.</p>
                 </div>
 
-                <!-- Mapeamento das Colunas (exibido após carregar o CSV) -->
                 <div id="csv-mapping-section" class="hidden space-y-4">
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">2. Confirme ou ajuste as colunas</label>
@@ -279,7 +229,6 @@
                         </div>
                     </div>
 
-                    <!-- Opções de Importação -->
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-slate-700">
                         <label class="flex items-center gap-2.5 cursor-pointer">
                             <input type="checkbox" id="csv-zero-stock" class="w-4 h-4 rounded accent-teal-600">
@@ -291,7 +240,6 @@
                         </label>
                     </div>
 
-                    <!-- Pré-visualização das primeiras linhas -->
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Pré-visualização (primeiras 4 linhas)</label>
                         <div id="csv-preview-box" class="bg-slate-900 text-slate-200 rounded-xl p-3 text-xs font-mono overflow-x-auto space-y-1"></div>
@@ -304,21 +252,20 @@
                     Cancelar
                 </button>
                 <button type="button" id="csv-confirm-import-btn" onclick="executeCsvImport()" disabled
-                    class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:pointer-events-none shadow-sm transition-colors cursor-pointer">
+                    class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer">
                     <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Importar e Salvar no Firebase
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Cabeçalho Principal -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <!-- CABEÇALHO PRINCIPAL -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
-                
-                <!-- Área da Logo e Identificação da Loja -->
+
                 <div id="header-logo-container" class="flex items-center gap-3 sm:gap-4">
-                    <div class="w-16 h-14 sm:w-24 sm:h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 p-1 shadow-inner">
+                    <div class="w-16 h-14 sm:w-24 sm:h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 p-1">
                         <img id="header-logo-img" src="logo.png" alt="Logo da Loja" class="w-full h-full object-contain">
                         <div id="header-logo-fallback" class="hidden text-center text-blue-600">
                             <i class="fa-solid fa-store text-xl"></i>
@@ -327,7 +274,7 @@
 
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-1.5">
-                            <input type="text" id="store-name" value="Estoque Toninho" 
+                            <input type="text" id="store-name" value="Estoque Toninho"
                                 class="text-lg sm:text-2xl font-extrabold text-slate-900 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-600 focus:outline-none py-0.5 w-full sm:w-72 truncate"
                                 placeholder="Nome da sua Loja">
                             <i class="fa-solid fa-pen text-slate-400 text-xs shrink-0 pointer-events-none"></i>
@@ -339,31 +286,24 @@
                                 <input type="date" id="count-date" class="bg-slate-100 text-slate-700 font-semibold px-2 py-1 rounded-lg border border-slate-200 focus:outline-none focus:border-blue-500 text-xs sm:text-sm">
                             </div>
                             <span id="firebase-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                                 Conectando...
                             </span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Botões Globais de Ação -->
                 <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                    <button type="button" onclick="openCsvImportModal()" class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2.5 rounded-xl shadow-sm text-xs sm:text-sm cursor-pointer">
+                    <button type="button" onclick="openCsvImportModal()" class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
                         <i class="fa-solid fa-file-csv text-base"></i>
-                        <span>Importar CSV (SharpSis)</span>
+                        <span>Importar CSV</span>
                     </button>
 
-                    <button type="button" onclick="openThermal44ColAllBrands()" class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2.5 rounded-xl shadow-sm text-xs sm:text-sm cursor-pointer">
-                        <i class="fa-solid fa-receipt text-base"></i>
-                        <span>Térmica 44col</span>
-                    </button>
-
-                    <button type="button" onclick="generateAllBrandsPDF()" class="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl shadow-sm text-xs sm:text-sm cursor-pointer">
+                    <button type="button" onclick="generateAllBrandsPDF()" class="flex-1 lg:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer">
                         <i class="fa-solid fa-file-pdf text-red-400 text-base"></i>
-                        <span>PDF Geral (Todas as Marcas)</span>
+                        <span>PDF Geral</span>
                     </button>
 
-                    <!-- Menu de Ferramentas / Backup -->
                     <div class="relative shrink-0" id="tools-dropdown-wrapper">
                         <button type="button" onclick="toggleToolsMenu()" class="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center cursor-pointer" title="Mais opções">
                             <i class="fa-solid fa-ellipsis-vertical text-base"></i>
@@ -371,9 +311,6 @@
                         <div id="tools-menu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-40 text-sm">
                             <button type="button" onclick="toggleToolsMenu(); openThermal44ColAllBrands();" class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 text-slate-700 font-medium cursor-pointer">
                                 <i class="fa-solid fa-receipt text-amber-600 w-4"></i> Térmica 44col (Todas)
-                            </button>
-                            <button type="button" onclick="toggleToolsMenu(); openCsvImportModal();" class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 text-slate-700 font-medium cursor-pointer">
-                                <i class="fa-solid fa-file-csv text-teal-600 w-4"></i> Importar CSV (SharpSis)
                             </button>
                             <button type="button" onclick="exportBackupJSON()" class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center gap-3 text-slate-700 font-medium cursor-pointer">
                                 <i class="fa-solid fa-download text-blue-600 w-4"></i> Exportar Backup (.json)
@@ -397,127 +334,35 @@
         </div>
     </header>
 
-    <!-- Navegação Principal entre Módulos: Contagem por Marcas vs. Checar Preços -->
-    <div class="bg-white border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <button id="module-tab-estoque" type="button" onclick="switchMainModule('estoque')"
-                class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-blue-600 text-white shadow-sm">
-                <i class="fa-solid fa-boxes-stacked"></i>
-                <span>Contagem & Marcas</span>
-            </button>
-
-            <button id="module-tab-precos" type="button" onclick="switchMainModule('precos')"
-                class="min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200">
-                <i class="fa-solid fa-tags text-emerald-600"></i>
-                <span>Checar Preços</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Conteúdo Principal -->
+    <!-- CONTEÚDO PRINCIPAL: CONTAGEM POR MARCAS -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
-        
-        <!-- ================================================================= -->
-        <!-- MÓDULO 1: CONTAGEM DE ESTOQUE POR MARCAS                           -->
-        <!-- ================================================================= -->
-        <div id="module-estoque-view">
-            <!-- Barra de Gerenciamento de Marcas -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 mb-4 sm:mb-6">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
-                    <div>
-                        <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
-                            <i class="fa-solid fa-bookmark text-blue-600"></i>
-                            Marcas / Páginas do Estoque
-                        </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Cada marca gera uma página separada no PDF completo.</p>
-                    </div>
-
-                    <!-- Formulário para Adicionar Nova Marca -->
-                    <form onsubmit="handleAddBrand(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
-                        <input type="text" id="new-brand-input" placeholder="Nova marca (ex: Nike, Samsung)..." 
-                            class="flex-1 md:w-64 min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
-                        <button type="submit" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>Nova Marca</span>
-                        </button>
-                    </form>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 mb-4 sm:mb-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+                <div>
+                    <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                        <i class="fa-solid fa-bookmark text-blue-600"></i>
+                        Marcas / Páginas do Estoque
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Cada marca gera uma página separada no PDF completo.</p>
                 </div>
 
-                <!-- Navegação por Abas das Marcas -->
-                <div class="pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="brands-tabs-container">
-                    <!-- Abas renderizadas via JS -->
-                </div>
-            </div>
-
-            <!-- Área de Exibição da Marca Ativa (ou Todas) -->
-            <div id="brand-workspace" class="space-y-6">
-                <!-- Conteúdo da marca renderizado via JS -->
-            </div>
-        </div>
-
-        <!-- ================================================================= -->
-        <!-- MÓDULO 2: ABA SEPARADA PARA CHECAR PREÇOS (POR CÓDIGO E POR NOME)  -->
-        <!-- ================================================================= -->
-        <div id="module-precos-view" class="hidden space-y-5">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                            <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base">
-                                <i class="fa-solid fa-dollar-sign"></i>
-                            </span>
-                            Consulta e Cadastro de Preços
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                            Pesquise rapidamente pelo <strong>código</strong> ou pelo <strong>nome</strong> do produto para conferir ou atualizar o preço.
-                        </p>
-                    </div>
-                    <button type="button" onclick="clearPriceFilters()" class="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 flex items-center justify-center gap-1.5 self-start sm:self-auto cursor-pointer">
-                        <i class="fa-solid fa-rotate-left"></i>
-                        <span>Limpar Busca</span>
+                <form onsubmit="handleAddBrand(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+                    <input type="text" id="new-brand-input" placeholder="Nova marca (ex: Nike, Samsung)..."
+                        class="flex-1 md:w-64 min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                    <button type="submit" class="min-h-[44px] bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Nova Marca</span>
                     </button>
-                </div>
-
-                <!-- Campos de Checagem: Por Código e Por Nome -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-4">
-                    <div>
-                        <label for="price-check-code" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                            <i class="fa-solid fa-barcode text-blue-600 mr-1"></i> Checar por Código do Produto
-                        </label>
-                        <div class="relative">
-                            <input type="search" id="price-check-code"
-                                oninput="filterPriceCheckerDOM()"
-                                placeholder="Digite o código ou referência..."
-                                class="w-full min-h-[46px] pl-10 pr-4 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-mono text-slate-900">
-                            <i class="fa-solid fa-barcode text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label for="price-check-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                            <i class="fa-solid fa-magnifying-glass text-emerald-600 mr-1"></i> Checar por Nome do Produto
-                        </label>
-                        <div class="relative">
-                            <input type="search" id="price-check-name"
-                                oninput="filterPriceCheckerDOM()"
-                                placeholder="Digite o nome do produto ou marca..."
-                                class="w-full min-h-[46px] pl-10 pr-4 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-slate-900 font-medium">
-                            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Destaque do Produto Encontrado (quando há busca ativa) -->
-                <div id="price-spotlight-box" class="mt-4 hidden"></div>
+                </form>
             </div>
 
-            <!-- Lista / Tabela de Preços dos Produtos -->
-            <div id="price-checker-results"></div>
+            <div class="pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="brands-tabs-container"></div>
         </div>
 
+        <div id="brand-workspace" class="space-y-6"></div>
     </main>
 
-    <!-- Rodapé -->
+    <!-- RODAPÉ -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2 text-center sm:text-left">
             <p>Sistema de Contagem de Estoque • Sincronizado em tempo real com Firebase.</p>
@@ -525,9 +370,6 @@
         </div>
     </footer>
 
-    <!-- ===================================================================== -->
-    <!-- SCRIPT PRINCIPAL (FIREBASE SDK + CSV SHARPSIS + PDF + TÉRMICA 44COL)  -->
-    <!-- ===================================================================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -546,32 +388,29 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
         const estoqueRef = ref(db, 'sistema_estoque_v1');
-
         const LOCAL_BACKUP_KEY = 'estoque_toninho_cache_v1';
+        const PAGE_SIZE = 80;
 
         let appState = {
             storeName: 'Estoque Toninho',
             countDate: new Date().toISOString().split('T')[0],
-            activeModule: 'estoque', // 'estoque' | 'precos'
             activeBrandId: null,
             brands: []
         };
 
-        let searchFilterByBrand = {}; // { [brandId]: string }
-        let selectedItemsByBrand = {}; // { [brandId]: Set<itemId> }
+        let searchFilterByBrand = {};
+        let selectedItemsByBrand = {};
+        let renderLimitByBrand = {};
         let parsedCsvData = { headers: [], rows: [] };
 
         let logoDataUrlForPDF = null;
         let saveDebounceTimer = null;
-        let localCacheTimer = null;
+        let searchDebounceTimer = null;
         let totalsRafId = null;
         let renderRafId = null;
         let isInitialLoadDone = false;
         let isLocalWriting = false;
 
-        // =========================================================================
-        // NORMALIZAÇÃO DE DADOS
-        // =========================================================================
         function normalizeBrandsList(rawBrands) {
             const arr = Array.isArray(rawBrands) ? rawBrands : (rawBrands ? Object.values(rawBrands) : []);
             return arr.map(b => {
@@ -601,9 +440,38 @@
             return selectedItemsByBrand[brandId];
         }
 
-        // =========================================================================
-        // SPLASH SCREEN E CARREGAMENTO DE IMAGENS (LOGO.PNG / LOGO.JPG)
-        // =========================================================================
+        function getRenderLimit(brandId) {
+            if (!renderLimitByBrand[brandId]) {
+                renderLimitByBrand[brandId] = PAGE_SIZE;
+            }
+            return renderLimitByBrand[brandId];
+        }
+
+        window.loadMoreBrandItems = function(brandId) {
+            renderLimitByBrand[brandId] = getRenderLimit(brandId) + PAGE_SIZE;
+            renderWorkspace();
+        };
+
+        // MENU ÚNICO DE IMPRESSÃO POR MARCA
+        window.togglePrintMenu = function(brandId, event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById(`print-menu-${brandId}`);
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            closeAllPrintMenus();
+            if (willOpen) {
+                menu.classList.remove('hidden');
+            }
+        };
+
+        function closeAllPrintMenus() {
+            const menus = document.querySelectorAll('[id^="print-menu-"]');
+            for (let i = 0; i < menus.length; i++) {
+                menus[i].classList.add('hidden');
+            }
+        }
+
+        // LOGO PARA PDF (COM GARANTIA DE CARREGAMENTO)
         function captureHeaderLogoDataUrl() {
             const headerImg = document.getElementById('header-logo-img');
             if (!headerImg || !headerImg.complete || !(headerImg.naturalWidth > 0)) return null;
@@ -619,13 +487,45 @@
             }
         }
 
-        function getPDFLogoDataUrl() {
+        function loadLogoPromise(src) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'Anonymous';
+                img.onload = function() {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.naturalWidth || img.width;
+                        canvas.height = img.naturalHeight || img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        resolve(canvas.toDataURL('image/png'));
+                    } catch (e) {
+                        resolve(null);
+                    }
+                };
+                img.onerror = function() { resolve(null); };
+                img.src = src;
+            });
+        }
+
+        async function resolvePDFLogo() {
+            if (logoDataUrlForPDF) return logoDataUrlForPDF;
             const fromHeader = captureHeaderLogoDataUrl();
             if (fromHeader) {
                 logoDataUrlForPDF = fromHeader;
                 return fromHeader;
             }
-            return logoDataUrlForPDF;
+            const png = await loadLogoPromise('logo.png');
+            if (png) {
+                logoDataUrlForPDF = png;
+                return png;
+            }
+            const jpg = await loadLogoPromise('logo.jpg');
+            if (jpg) {
+                logoDataUrlForPDF = jpg;
+                return jpg;
+            }
+            return null;
         }
 
         function setupSplashAndLogos() {
@@ -660,56 +560,21 @@
                 }
             };
 
-            loadImageAsDataURL('logo.png', (dataUrl) => {
-                if (dataUrl) {
-                    logoDataUrlForPDF = dataUrl;
-                } else {
-                    loadImageAsDataURL('logo.jpg', (jpgDataUrl) => {
-                        logoDataUrlForPDF = jpgDataUrl;
-                    });
-                }
-            });
-        }
-
-        function loadImageAsDataURL(src, callback) {
-            const img = new Image();
-            img.crossOrigin = 'Anonymous';
-            img.onload = function() {
-                try {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.naturalWidth || img.width;
-                    canvas.height = img.naturalHeight || img.height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0);
-                    const dataURL = canvas.toDataURL('image/png');
-                    callback(dataURL);
-                } catch (e) {
-                    callback(null);
-                }
-            };
-            img.onerror = function() {
-                callback(null);
-            };
-            img.src = src;
+            resolvePDFLogo();
         }
 
         function hideSplashScreen() {
             const splash = document.getElementById('splash-screen');
             const progress = document.getElementById('splash-progress-bar');
             const statusText = document.getElementById('splash-status-text');
-
             if (!splash || splash.dataset.hidden === 'true') return;
             splash.dataset.hidden = 'true';
-
             if (progress) progress.style.width = '100%';
             if (statusText) statusText.textContent = 'Tudo pronto!';
-
             setTimeout(() => {
                 splash.classList.add('splash-exit');
-                setTimeout(() => {
-                    splash.style.display = 'none';
-                }, 500);
-            }, 250);
+                setTimeout(() => { splash.style.display = 'none'; }, 300);
+            }, 150);
         }
 
         function getDefaultData() {
@@ -717,7 +582,6 @@
             return {
                 storeName: 'Estoque Toninho',
                 countDate: new Date().toISOString().split('T')[0],
-                activeModule: 'estoque',
                 activeBrandId: brand1Id,
                 brands: [
                     {
@@ -731,21 +595,17 @@
             };
         }
 
-        // =========================================================================
-        // SINCRONIZAÇÃO COM FIREBASE REALTIME DATABASE
-        // =========================================================================
         function updateFirebaseStatus(state) {
             const el = document.getElementById('firebase-status');
             if (!el || el.dataset.uiState === state) return;
             el.dataset.uiState = state;
-
             if (state === 'connected') {
                 el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
                 el.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Salvo na Nuvem';
             } else if (state === 'saving') {
                 el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200';
-                el.innerHTML = '<i class="fa-solid fa-rotate fa-spin text-[10px]"></i> Salvando...';
-            } else if (state === 'offline') {
+                el.innerHTML = '<i class="fa-solid fa-rotate text-[10px]"></i> Salvando...';
+            } else {
                 el.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
                 el.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Modo Offline';
             }
@@ -762,19 +622,13 @@
             } catch (e) {}
         }
 
-        function scheduleLocalCache() {
-            clearTimeout(localCacheTimer);
-            localCacheTimer = setTimeout(persistLocalCache, 3500);
-        }
-
         function saveStateToFirebase() {
+            persistLocalCache();
             updateFirebaseStatus('saving');
-            scheduleLocalCache();
+            updateGlobalFooter();
 
             clearTimeout(saveDebounceTimer);
             saveDebounceTimer = setTimeout(() => {
-                persistLocalCache();
-                updateGlobalFooter();
                 isLocalWriting = true;
                 const payload = {
                     storeName: appState.storeName || 'Estoque Toninho',
@@ -800,11 +654,11 @@
                         setTimeout(() => { isLocalWriting = false; }, 250);
                     })
                     .catch((err) => {
-                        console.error('Erro ao salvar no Firebase:', err);
+                        console.error(err);
                         updateFirebaseStatus('offline');
                         isLocalWriting = false;
                     });
-            }, 1000);
+            }, 850);
         }
 
         function initFirebaseListener() {
@@ -827,13 +681,12 @@
                         appState.activeBrandId = appState.brands[0].id;
                     }
                     syncHeaderInputs();
-                    applyModuleTabsUI();
                     renderAll();
                     updateFirebaseStatus('offline');
                     hideSplashScreen();
                     isInitialLoadDone = true;
                 }
-            }, 3500);
+            }, 3000);
 
             onValue(estoqueRef, (snapshot) => {
                 clearTimeout(fallbackTimer);
@@ -860,7 +713,6 @@
                 }
 
                 syncHeaderInputs();
-                applyModuleTabsUI();
                 renderAll();
                 updateFirebaseStatus('connected');
 
@@ -870,7 +722,7 @@
                 }
             }, (error) => {
                 clearTimeout(fallbackTimer);
-                console.error('Erro de conexão Firebase:', error);
+                console.error(error);
                 updateFirebaseStatus('offline');
                 if (!isInitialLoadDone) {
                     isInitialLoadDone = true;
@@ -890,9 +742,7 @@
             }
         }
 
-        // =========================================================================
-        // IMPRESSORA TÉRMICA 44 COLUNAS
-        // =========================================================================
+        // TÉRMICA 44 COLUNAS
         const THERMAL_44_COLS = 44;
 
         function padRight44(str, len = THERMAL_44_COLS) {
@@ -947,8 +797,7 @@
                     secTotal += sec;
                     estTotal += est;
 
-                    const prefix = `${idx + 1}. `;
-                    const fullName = `${prefix}${item.name || '(Sem nome)'}`;
+                    const fullName = `${idx + 1}. ${item.name || '(Sem nome)'}`;
                     const nameLines = wrap44(fullName, 24);
                     const secStr = String(sec).padStart(4, ' ');
                     const estStr = String(est).padStart(4, ' ');
@@ -980,19 +829,16 @@
             const preview = document.getElementById('thermal-44col-preview');
             const printArea = document.getElementById('thermal-44col-print-area');
             const subEl = document.getElementById('thermal-44col-subtitle');
-
             if (!modal || !preview || !printArea) return;
             preview.textContent = text;
             printArea.textContent = text;
             if (subEl) subEl.textContent = subtitle || 'Prévia formatada em 44 colunas';
-
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
         window.closeThermal44ColModal = function() {
             const modal = document.getElementById('thermal-44col-modal');
-            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         };
@@ -1000,31 +846,24 @@
         window.printThermal44ColNow = function() {
             document.body.classList.add('printing-thermal-44col');
             window.print();
-            setTimeout(() => {
-                document.body.classList.remove('printing-thermal-44col');
-            }, 300);
+            setTimeout(() => { document.body.classList.remove('printing-thermal-44col'); }, 300);
         };
 
         window.copyThermal44ColText = function() {
             const text = document.getElementById('thermal-44col-preview')?.textContent || '';
             if (!text) return;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => {
-                    showToast('Texto de 44 colunas copiado!', 'success');
-                }).catch(() => {
-                    showToast('Não foi possível copiar automaticamente.', 'info');
-                });
-            }
+            navigator.clipboard?.writeText(text).then(() => showToast('Texto de 44 colunas copiado!', 'success'));
         };
 
         window.openThermal44ColBrand = function(brandId) {
+            closeAllPrintMenus();
             const brand = appState.brands.find(b => b.id === brandId);
             if (!brand) return;
-            const text = formatBrandThermal44Col(brand);
-            openThermal44ModalWithText(text, `Marca: ${brand.name} • 44 colunas`);
+            openThermal44ModalWithText(formatBrandThermal44Col(brand), `Marca: ${brand.name} • 44 colunas`);
         };
 
         window.openThermal44ColSelected = function(brandId) {
+            closeAllPrintMenus();
             const brand = appState.brands.find(b => b.id === brandId);
             if (!brand) return;
             const selectedSet = getSelectedSet(brandId);
@@ -1033,8 +872,7 @@
                 return;
             }
             const chosenItems = brand.items.filter(item => selectedSet.has(item.id));
-            const text = formatBrandThermal44Col(brand, chosenItems, 'Selecionados');
-            openThermal44ModalWithText(text, `${chosenItems.length} selecionado(s) • 44 colunas`);
+            openThermal44ModalWithText(formatBrandThermal44Col(brand, chosenItems, 'Selecionados'), `${chosenItems.length} selecionado(s) • 44 colunas`);
         };
 
         window.openThermal44ColAllBrands = function() {
@@ -1046,28 +884,22 @@
             openThermal44ModalWithText(blocks.join('\n'), `Todas as marcas (${appState.brands.length}) • 44 colunas`);
         };
 
-        // =========================================================================
         // IMPORTAÇÃO CSV (SHARPSIS)
-        // =========================================================================
         window.openCsvImportModal = function() {
             const modal = document.getElementById('csv-import-modal');
-            if (!modal) return;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         };
 
         window.closeCsvImportModal = function() {
             const modal = document.getElementById('csv-import-modal');
-            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         };
 
         function detectCsvDelimiter(text) {
             const firstLines = text.split(/\r?\n/).filter(l => l.trim() !== '').slice(0, 5).join('\n');
-            const semicolons = (firstLines.match(/;/g) || []).length;
-            const commas = (firstLines.match(/,/g) || []).length;
-            return semicolons >= commas ? ';' : ',';
+            return ((firstLines.match(/;/g) || []).length >= (firstLines.match(/,/g) || []).length) ? ';' : ',';
         }
 
         function parseCsvLine(line, delimiter) {
@@ -1101,20 +933,14 @@
 
             const delimiter = detectCsvDelimiter(cleanText);
             const firstRow = parseCsvLine(lines[0], delimiter);
-
             const looksLikeHeader = firstRow.some(cell =>
                 /nome|descr|prod|cod|ref|marca|fabr|estoq|saldo|qtd|quant|preco|preço|valor/i.test(cell)
             );
 
-            let headers;
-            let dataLines;
-            if (looksLikeHeader) {
-                headers = firstRow.map((h, idx) => h || `Coluna ${idx + 1}`);
-                dataLines = lines.slice(1);
-            } else {
-                headers = firstRow.map((_, idx) => `Coluna ${idx + 1}`);
-                dataLines = lines;
-            }
+            const headers = looksLikeHeader
+                ? firstRow.map((h, idx) => h || `Coluna ${idx + 1}`)
+                : firstRow.map((_, idx) => `Coluna ${idx + 1}`);
+            const dataLines = looksLikeHeader ? lines.slice(1) : lines;
 
             const rows = dataLines.map(line => {
                 const cells = parseCsvLine(line, delimiter);
@@ -1160,7 +986,7 @@
                 }
 
                 parsedCsvData = parseCsvText(text);
-                if (parsedCsvData.rows.length === 0) {
+                if (!parsedCsvData.rows.length) {
                     summaryEl.textContent = 'Arquivo vazio ou sem linhas válidas.';
                     mappingSec.classList.add('hidden');
                     confirmBtn.disabled = true;
@@ -1209,7 +1035,6 @@
 
         function renderCsvPreview() {
             const box = document.getElementById('csv-preview-box');
-            if (!box) return;
             const sample = parsedCsvData.rows.slice(0, 4);
             box.innerHTML = sample.map((row, idx) => {
                 const vals = parsedCsvData.headers.map(h => `${h}: ${row[h] || '-'}`).join(' | ');
@@ -1316,43 +1141,6 @@
             showToast(`CSV importado: ${importedCount} novo(s), ${updatedCount} atualizado(s)!`, 'success');
         };
 
-        // =========================================================================
-        // TROCA DE MÓDULOS: CONTAGEM & MARCAS / CHECAR PREÇOS
-        // =========================================================================
-        window.switchMainModule = function(moduleName) {
-            appState.activeModule = moduleName;
-            applyModuleTabsUI();
-            if (moduleName === 'precos') {
-                renderPriceChecker();
-            } else {
-                renderAll();
-            }
-        };
-
-        function applyModuleTabsUI() {
-            const tabEstoque = document.getElementById('module-tab-estoque');
-            const tabPrecos = document.getElementById('module-tab-precos');
-            const viewEstoque = document.getElementById('module-estoque-view');
-            const viewPrecos = document.getElementById('module-precos-view');
-
-            if (!tabEstoque || !tabPrecos || !viewEstoque || !viewPrecos) return;
-
-            if (appState.activeModule === 'precos') {
-                tabEstoque.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
-                tabPrecos.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-emerald-600 text-white shadow-sm';
-                viewEstoque.classList.add('hidden');
-                viewPrecos.classList.remove('hidden');
-            } else {
-                tabEstoque.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-blue-600 text-white shadow-sm';
-                tabPrecos.className = 'min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
-                viewEstoque.classList.remove('hidden');
-                viewPrecos.classList.add('hidden');
-            }
-        }
-
-        // =========================================================================
-        // INICIALIZAÇÃO DOM
-        // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             setupSplashAndLogos();
 
@@ -1369,9 +1157,7 @@
                 saveStateToFirebase();
             });
 
-            window.addEventListener('beforeunload', () => {
-                persistLocalCache();
-            });
+            window.addEventListener('beforeunload', () => persistLocalCache());
 
             document.addEventListener('click', (e) => {
                 const wrapper = document.getElementById('tools-dropdown-wrapper');
@@ -1379,19 +1165,18 @@
                 if (wrapper && menu && !wrapper.contains(e.target)) {
                     menu.classList.add('hidden');
                 }
+                if (!e.target.closest('[data-print-dropdown]')) {
+                    closeAllPrintMenus();
+                }
             });
 
             initFirebaseListener();
         });
 
-        // =========================================================================
-        // GERENCIAMENTO DE MARCAS
-        // =========================================================================
         window.handleAddBrand = function(event) {
             event.preventDefault();
             const input = document.getElementById('new-brand-input');
             const name = input.value.trim();
-
             if (!name) {
                 showToast('Digite o nome da marca antes de adicionar.', 'error');
                 input.focus();
@@ -1400,14 +1185,13 @@
 
             const newBrand = {
                 id: 'brand_' + Date.now(),
-                name: name,
-                items: [
-                    { id: 'item_' + Date.now(), name: '', code: '', brandName: name, sectionQty: 0, stockQty: 0, price: 0 }
-                ]
+                name,
+                items: [{ id: 'item_' + Date.now(), name: '', code: '', brandName: name, sectionQty: 0, stockQty: 0, price: 0 }]
             };
 
             appState.brands.push(newBrand);
             appState.activeBrandId = newBrand.id;
+            renderLimitByBrand[newBrand.id] = PAGE_SIZE;
             input.value = '';
             saveStateToFirebase();
             renderAll();
@@ -1422,7 +1206,6 @@
         window.promptRenameBrand = function(brandId) {
             const brand = appState.brands.find(b => b.id === brandId);
             if (!brand) return;
-
             const oldName = brand.name;
 
             openModal({
@@ -1439,9 +1222,7 @@
                         const trimmed = newName.trim();
                         brand.name = trimmed;
                         brand.items.forEach(it => {
-                            if (!it.brandName || it.brandName === oldName) {
-                                it.brandName = trimmed;
-                            }
+                            if (!it.brandName || it.brandName === oldName) it.brandName = trimmed;
                         });
                         saveStateToFirebase();
                         renderAll();
@@ -1465,6 +1246,7 @@
                 onConfirm: () => {
                     delete searchFilterByBrand[brandId];
                     delete selectedItemsByBrand[brandId];
+                    delete renderLimitByBrand[brandId];
                     appState.brands = appState.brands.filter(b => b.id !== brandId);
                     if (appState.activeBrandId === brandId) {
                         appState.activeBrandId = appState.brands.length > 0 ? appState.brands[0].id : null;
@@ -1476,91 +1258,50 @@
             });
         };
 
-        // =========================================================================
-        // BUSCA / FILTRO POR NOME E SELEÇÃO PARA IMPRESSÃO SEPARADA (SUPER RÁPIDO)
-        // =========================================================================
         function applyBrandFilterDOM(brandId) {
-            const brand = appState.brands.find(b => b.id === brandId);
-            if (!brand) return;
+            renderLimitByBrand[brandId] = PAGE_SIZE;
+            renderWorkspace();
 
-            const rawQuery = searchFilterByBrand[brandId] || '';
-            const filterLower = rawQuery.trim().toLowerCase();
-            let visibleCount = 0;
-
-            const matchedIds = new Set();
-            for (let i = 0; i < brand.items.length; i++) {
-                const item = brand.items[i];
-                const matches = !filterLower ||
-                    (item.name || '').toLowerCase().includes(filterLower) ||
-                    (item.brandName || brand.name || '').toLowerCase().includes(filterLower);
-                if (matches) {
-                    matchedIds.add(item.id);
-                    visibleCount++;
+            requestAnimationFrame(() => {
+                const input = document.querySelector(`[data-brand-search-input="${brandId}"]`);
+                if (input && document.activeElement !== input) {
+                    input.focus();
+                    const len = input.value.length;
+                    input.setSelectionRange(len, len);
                 }
-            }
-
-            const rows = document.querySelectorAll(`[data-filter-brand="${brandId}"]`);
-            for (let i = 0; i < rows.length; i++) {
-                const el = rows[i];
-                const itemId = el.getAttribute('data-item-id');
-                el.classList.toggle('hidden', !matchedIds.has(itemId));
-            }
-
-            const statuses = document.querySelectorAll(`[data-filter-status="${brandId}"]`);
-            const statusHtml = filterLower
-                ? `Exibindo <strong>${visibleCount}</strong> de ${brand.items.length}`
-                : `${brand.items.length} produto(s)`;
-            for (let i = 0; i < statuses.length; i++) {
-                statuses[i].innerHTML = statusHtml;
-            }
-
-            const clears = document.querySelectorAll(`[data-filter-clear="${brandId}"]`);
-            const hideClear = !rawQuery.trim();
-            for (let i = 0; i < clears.length; i++) {
-                clears[i].classList.toggle('hidden', hideClear);
-            }
+            });
         }
 
         window.updateBrandSearch = function(brandId, query) {
             searchFilterByBrand[brandId] = query;
-            applyBrandFilterDOM(brandId);
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                applyBrandFilterDOM(brandId);
+            }, 120);
         };
 
         window.clearBrandSearch = function(brandId) {
+            clearTimeout(searchDebounceTimer);
             searchFilterByBrand[brandId] = '';
-            const inputs = document.querySelectorAll(`[data-brand-search-input="${brandId}"]`);
-            for (let i = 0; i < inputs.length; i++) {
-                inputs[i].value = '';
-            }
             applyBrandFilterDOM(brandId);
         };
 
         window.toggleItemSelection = function(brandId, itemId) {
             const setSel = getSelectedSet(brandId);
             const checked = !setSel.has(itemId);
-            if (checked) {
-                setSel.add(itemId);
-            } else {
-                setSel.delete(itemId);
-            }
+            if (checked) setSel.add(itemId);
+            else setSel.delete(itemId);
 
             const counters = document.querySelectorAll(`[data-selected-count="${brandId}"]`);
-            for (let i = 0; i < counters.length; i++) {
-                counters[i].textContent = setSel.size;
-            }
+            for (let i = 0; i < counters.length; i++) counters[i].textContent = setSel.size;
 
             const cbs = document.querySelectorAll(`[data-item-select-id="${itemId}"]`);
-            for (let i = 0; i < cbs.length; i++) {
-                cbs[i].checked = checked;
-            }
+            for (let i = 0; i < cbs.length; i++) cbs[i].checked = checked;
 
-            const cards = document.querySelectorAll(`[data-select-card-id="${itemId}"]`);
-            for (let i = 0; i < cards.length; i++) {
-                const card = cards[i];
-                card.classList.toggle('border-indigo-400', checked);
-                card.classList.toggle('ring-2', checked);
-                card.classList.toggle('ring-indigo-100', checked);
-                card.classList.toggle('bg-indigo-50/40', checked);
+            const rows = document.querySelectorAll(`[data-select-row-id="${itemId}"]`);
+            for (let i = 0; i < rows.length; i++) {
+                rows[i].classList.toggle('border-indigo-400', checked);
+                rows[i].classList.toggle('bg-indigo-50/40', checked);
             }
         };
 
@@ -1570,61 +1311,38 @@
             const setSel = getSelectedSet(brandId);
             setSel.clear();
             if (select) {
-                for (let i = 0; i < brand.items.length; i++) {
-                    setSel.add(brand.items[i].id);
-                }
+                for (let i = 0; i < brand.items.length; i++) setSel.add(brand.items[i].id);
             }
 
             const counters = document.querySelectorAll(`[data-selected-count="${brandId}"]`);
-            for (let i = 0; i < counters.length; i++) {
-                counters[i].textContent = setSel.size;
-            }
+            for (let i = 0; i < counters.length; i++) counters[i].textContent = setSel.size;
 
             const cbs = document.querySelectorAll(`[data-item-select-brand="${brandId}"]`);
-            for (let i = 0; i < cbs.length; i++) {
-                cbs[i].checked = select;
-            }
+            for (let i = 0; i < cbs.length; i++) cbs[i].checked = select;
 
-            const cards = document.querySelectorAll(`[data-select-card-brand="${brandId}"]`);
-            for (let i = 0; i < cards.length; i++) {
-                const card = cards[i];
-                card.classList.toggle('border-indigo-400', select);
-                card.classList.toggle('ring-2', select);
-                card.classList.toggle('ring-indigo-100', select);
-                card.classList.toggle('bg-indigo-50/40', select);
+            const rows = document.querySelectorAll(`[data-select-row-brand="${brandId}"]`);
+            for (let i = 0; i < rows.length; i++) {
+                rows[i].classList.toggle('border-indigo-400', select);
+                rows[i].classList.toggle('bg-indigo-50/40', select);
             }
         };
 
-        // =========================================================================
-        // GERENCIAMENTO DE PRODUTOS (SEM RE-RENDERIZAR A TELA A CADA TECLA)
-        // =========================================================================
         window.addProductRow = function(brandId, focusNew = true) {
             const brand = appState.brands.find(b => b.id === brandId);
             if (!brand) return;
-
             const newItemId = 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-            brand.items.push({
-                id: newItemId,
-                name: '',
-                code: '',
-                brandName: brand.name,
-                sectionQty: 0,
-                stockQty: 0,
-                price: 0
-            });
-
+            brand.items.push({ id: newItemId, name: '', code: '', brandName: brand.name, sectionQty: 0, stockQty: 0, price: 0 });
+            if (brand.items.length > getRenderLimit(brandId)) {
+                renderLimitByBrand[brandId] = brand.items.length;
+            }
             saveStateToFirebase();
             renderWorkspace();
             renderTabs();
-
             if (focusNew) {
                 requestAnimationFrame(() => {
                     const inputs = document.querySelectorAll(`[data-item-name="${newItemId}"]`);
                     for (let i = 0; i < inputs.length; i++) {
-                        if (inputs[i].offsetParent !== null) {
-                            inputs[i].focus();
-                            break;
-                        }
+                        if (inputs[i].offsetParent !== null) { inputs[i].focus(); break; }
                     }
                 });
             }
@@ -1633,7 +1351,6 @@
         window.removeProductRow = function(brandId, itemId) {
             const brand = appState.brands.find(b => b.id === brandId);
             if (!brand) return;
-
             getSelectedSet(brandId).delete(itemId);
             brand.items = brand.items.filter(item => item.id !== itemId);
             saveStateToFirebase();
@@ -1644,17 +1361,12 @@
         window.updateProductField = function(brandId, itemId, field, value) {
             const brand = appState.brands.find(b => b.id === brandId);
             if (!brand) return;
-
             const item = brand.items.find(i => i.id === itemId);
             if (!item) return;
 
             if (field === 'sectionQty' || field === 'stockQty') {
                 const num = parseInt(value, 10);
                 item[field] = isNaN(num) || num < 0 ? 0 : num;
-            } else if (field === 'price') {
-                const cleaned = String(value).replace(',', '.');
-                const num = parseFloat(cleaned);
-                item[field] = isNaN(num) || num < 0 ? 0 : Number(num.toFixed(2));
             } else {
                 item[field] = value;
             }
@@ -1670,15 +1382,11 @@
             if (!brand) return;
             const item = brand.items.find(i => i.id === itemId);
             if (!item) return;
-
-            const current = parseInt(item[field], 10) || 0;
-            const next = Math.max(0, current + delta);
+            const next = Math.max(0, (parseInt(item[field], 10) || 0) + delta);
             item[field] = next;
 
             const inputs = document.querySelectorAll(`[data-item-${field}="${itemId}"]`);
-            for (let i = 0; i < inputs.length; i++) {
-                inputs[i].value = next;
-            }
+            for (let i = 0; i < inputs.length; i++) inputs[i].value = next;
 
             saveStateToFirebase();
             scheduleTotalsDOM(brandId, itemId);
@@ -1701,9 +1409,7 @@
                 if (item) {
                     const rowTotal = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
                     const rowTotals = document.querySelectorAll(`[data-row-total="${itemId}"]`);
-                    for (let i = 0; i < rowTotals.length; i++) {
-                        rowTotals[i].textContent = rowTotal;
-                    }
+                    for (let i = 0; i < rowTotals.length; i++) rowTotals[i].textContent = rowTotal;
                 }
             }
 
@@ -1728,22 +1434,13 @@
         function calculateBrandTotals(brand) {
             let sectionTotal = 0;
             let stockTotal = 0;
-
             for (let i = 0; i < brand.items.length; i++) {
                 sectionTotal += Number(brand.items[i].sectionQty) || 0;
                 stockTotal += Number(brand.items[i].stockQty) || 0;
             }
-
-            return {
-                sectionTotal,
-                stockTotal,
-                grandTotal: sectionTotal + stockTotal
-            };
+            return { sectionTotal, stockTotal, grandTotal: sectionTotal + stockTotal };
         }
 
-        // =========================================================================
-        // RENDERIZAÇÃO RESPONSIVA
-        // =========================================================================
         function renderAll() {
             if (renderRafId) cancelAnimationFrame(renderRafId);
             renderRafId = requestAnimationFrame(() => {
@@ -1751,9 +1448,6 @@
                 renderTabs();
                 renderWorkspace();
                 updateGlobalFooter();
-                if (appState.activeModule === 'precos') {
-                    renderPriceChecker();
-                }
             });
         }
 
@@ -1766,14 +1460,11 @@
                 return;
             }
 
-            let html = '';
-
-            const isAllActive = appState.activeBrandId === 'ALL';
-            html += `
+            let html = `
                 <button onclick="selectBrand('ALL')" 
                     class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 cursor-pointer border ${
-                        isAllActive 
-                        ? 'bg-slate-800 text-white border-slate-800 shadow-sm' 
+                        appState.activeBrandId === 'ALL'
+                        ? 'bg-slate-800 text-white border-slate-800'
                         : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
                     }">
                     <i class="fa-solid fa-layer-group text-xs"></i>
@@ -1787,8 +1478,8 @@
                 html += `
                     <button onclick="selectBrand('${brand.id}')" 
                         class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 shrink-0 cursor-pointer border ${
-                            isActive 
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-sm' 
+                            isActive
+                            ? 'bg-blue-600 text-white border-blue-600'
                             : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                         }">
                         <span data-tab-page="${brand.id}" class="text-[11px] px-1.5 py-0.5 rounded-md font-bold ${isActive ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-500'}">
@@ -1811,7 +1502,7 @@
 
             if (appState.brands.length === 0) {
                 workspace.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center shadow-sm">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center">
                         <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
                             <i class="fa-solid fa-boxes-stacked"></i>
                         </div>
@@ -1843,22 +1534,27 @@
             workspace.innerHTML = brandsToRender.map(brand => {
                 const pageIndex = appState.brands.findIndex(b => b.id === brand.id) + 1;
                 const totals = calculateBrandTotals(brand);
-                const filterQuery = (searchFilterByBrand[brand.id] || '').trim();
-                const filterLower = filterQuery.toLowerCase();
+                const filterQuery = searchFilterByBrand[brand.id] || '';
+                const filterLower = filterQuery.trim().toLowerCase();
                 const selectedSet = getSelectedSet(brand.id);
+                const renderLimit = getRenderLimit(brand.id);
 
-                const indexedItems = brand.items.map((item, idx) => {
-                    const matches = !filterLower ||
-                        (item.name || '').toLowerCase().includes(filterLower) ||
-                        (item.brandName || brand.name || '').toLowerCase().includes(filterLower);
-                    return { item, originalIndex: idx, matches };
-                });
-                const visibleCount = indexedItems.filter(x => x.matches).length;
+                const matchedItems = brand.items
+                    .map((item, idx) => ({ item, originalIndex: idx }))
+                    .filter(({ item }) => {
+                        if (!filterLower) return true;
+                        return (item.name || '').toLowerCase().includes(filterLower) ||
+                               (item.code || '').toLowerCase().includes(filterLower) ||
+                               (item.brandName || brand.name || '').toLowerCase().includes(filterLower);
+                    });
+
+                const visibleCount = matchedItems.length;
+                const slicedItems = matchedItems.slice(0, renderLimit);
+                const hasMoreItems = matchedItems.length > renderLimit;
 
                 return `
-                <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <!-- Cabeçalho da Marca -->
-                    <div class="bg-slate-50/90 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                <section class="bg-white rounded-2xl border border-slate-200 overflow-visible">
+                    <div class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-t-2xl">
                         <div class="flex items-center justify-between sm:justify-start gap-2.5">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="bg-blue-100 text-blue-700 font-bold text-xs px-2.5 py-1 rounded-lg uppercase tracking-wide shrink-0">
@@ -1871,24 +1567,40 @@
                             </button>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2 w-full xl:w-auto">
-                            <button onclick="openThermal44ColBrand('${brand.id}')" 
-                                class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm cursor-pointer">
-                                <i class="fa-solid fa-receipt"></i>
-                                <span>Térmica 44col</span>
-                            </button>
+                        <div class="flex items-center gap-2">
+                            <div class="relative flex-1 sm:flex-none" data-print-dropdown>
+                                <button type="button" onclick="togglePrintMenu('${brand.id}', event)"
+                                    class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold px-4 py-2 rounded-xl text-xs sm:text-sm cursor-pointer">
+                                    <i class="fa-solid fa-print"></i>
+                                    <span>Imprimir (<span data-selected-count="${brand.id}">${selectedSet.size}</span>)</span>
+                                    <i class="fa-solid fa-chevron-down text-xs ml-0.5"></i>
+                                </button>
 
-                            <button onclick="generateSelectedBrandPDF('${brand.id}')" 
-                                class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm cursor-pointer">
-                                <i class="fa-solid fa-print"></i>
-                                <span>PDF Selecionados (<span data-selected-count="${brand.id}">${selectedSet.size}</span>)</span>
-                            </button>
-
-                            <button onclick="generateSingleBrandPDF('${brand.id}')" 
-                                class="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm cursor-pointer">
-                                <i class="fa-solid fa-file-pdf text-base"></i>
-                                <span>Baixar PDF da Marca</span>
-                            </button>
+                                <div id="print-menu-${brand.id}"
+                                    class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40 text-sm">
+                                    <button type="button" onclick="generateSingleBrandPDF('${brand.id}')"
+                                        class="w-full text-left px-4 py-2.5 hover:bg-emerald-50 flex items-center gap-3 text-slate-800 font-semibold cursor-pointer">
+                                        <i class="fa-solid fa-file-pdf text-emerald-600 w-4"></i>
+                                        <span>PDF marca</span>
+                                    </button>
+                                    <button type="button" onclick="generateSelectedBrandPDF('${brand.id}')"
+                                        class="w-full text-left px-4 py-2.5 hover:bg-indigo-50 flex items-center gap-3 text-slate-800 font-semibold cursor-pointer">
+                                        <i class="fa-solid fa-file-pdf text-indigo-600 w-4"></i>
+                                        <span>PDF selecionadas</span>
+                                    </button>
+                                    <hr class="my-1 border-slate-100">
+                                    <button type="button" onclick="openThermal44ColBrand('${brand.id}')"
+                                        class="w-full text-left px-4 py-2.5 hover:bg-amber-50 flex items-center gap-3 text-slate-800 font-semibold cursor-pointer">
+                                        <i class="fa-solid fa-receipt text-amber-600 w-4"></i>
+                                        <span>TERMICA 44 marca</span>
+                                    </button>
+                                    <button type="button" onclick="openThermal44ColSelected('${brand.id}')"
+                                        class="w-full text-left px-4 py-2.5 hover:bg-amber-50 flex items-center gap-3 text-slate-800 font-semibold cursor-pointer">
+                                        <i class="fa-solid fa-receipt text-orange-600 w-4"></i>
+                                        <span>TERMICA 44 selecionadas</span>
+                                    </button>
+                                </div>
+                            </div>
 
                             <button onclick="promptDeleteBrand('${brand.id}')" title="Excluir esta marca"
                                 class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center gap-1.5 bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 font-medium px-3 py-2 rounded-xl text-xs sm:text-sm cursor-pointer shrink-0">
@@ -1898,18 +1610,17 @@
                         </div>
                     </div>
 
-                    <!-- Barra de Busca / Filtro por Nome + Seleção Rápida -->
                     <div class="bg-white border-b border-slate-100 px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                         <div class="relative flex-1 max-w-md">
                             <input type="search"
                                 data-brand-search-input="${brand.id}"
                                 value="${escapeHtml(filterQuery)}"
                                 oninput="updateBrandSearch('${brand.id}', this.value)"
-                                placeholder="Buscar ou filtrar produto por nome..."
+                                placeholder="Buscar ou filtrar produto por nome ou código..."
                                 class="w-full min-h-[40px] pl-9 pr-8 py-1.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm text-slate-800">
                             <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
                             <button type="button" data-filter-clear="${brand.id}" onclick="clearBrandSearch('${brand.id}')" title="Limpar filtro"
-                                class="text-slate-400 hover:text-slate-700 absolute right-2.5 top-1/2 -translate-y-1/2 text-xs ${filterQuery ? '' : 'hidden'}">
+                                class="text-slate-400 hover:text-slate-700 absolute right-2.5 top-1/2 -translate-y-1/2 text-xs ${filterQuery.trim() ? '' : 'hidden'}">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </div>
@@ -1927,20 +1638,49 @@
                         </div>
                     </div>
 
-                    <!-- VISÃO MOBILE (< 768px) -->
-                    <div class="block md:hidden p-3 space-y-3 bg-slate-50/40">
-                        ${indexedItems.length === 0 ? `
-                            <div class="py-8 px-4 text-center text-slate-400 text-sm bg-white rounded-xl border border-dashed border-slate-200">
-                                Nenhum produto cadastrado nesta marca.<br>Toque em <strong>"+ Adicionar Produto"</strong> abaixo.
+                    <!-- CABEÇALHO DE COLUNAS APENAS NO DESKTOP -->
+                    <div class="hidden md:grid md:grid-cols-12 gap-2.5 bg-slate-100 border-b border-slate-200 px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 items-center">
+                        <div class="col-span-1 flex items-center justify-center gap-2">
+                            <span title="Selecionar para imprimir">Imp.</span>
+                            <span>#</span>
+                        </div>
+                        <div class="col-span-3">Nome do Produto</div>
+                        <div class="col-span-2">Marca</div>
+                        <div class="col-span-1">Código</div>
+                        <div class="col-span-2 text-center">Qtd. Seção</div>
+                        <div class="col-span-2 text-center">Qtd. Estoque</div>
+                        <div class="col-span-1 text-center bg-blue-50 text-blue-900 py-1 rounded">Total / Ação</div>
+                    </div>
+
+                    <!-- LISTA ÚNICA RESPONSIVA (CARD NO MOBILE / LINHA NO DESKTOP) -->
+                    <div class="p-3 md:p-0 space-y-3 md:space-y-0 md:divide-y md:divide-slate-100 bg-slate-50/40 md:bg-white">
+                        ${slicedItems.length === 0 ? `
+                            <div class="py-8 px-4 text-center text-slate-400 text-sm bg-white md:bg-transparent rounded-xl border md:border-0 border-dashed border-slate-200">
+                                ${filterLower
+                                    ? 'Nenhum produto encontrado para essa busca.'
+                                    : 'Nenhum produto cadastrado nesta marca.<br>Toque em <strong>"+ Adicionar Produto"</strong> abaixo.'}
                             </div>
-                        ` : indexedItems.map(({ item, originalIndex, matches }) => {
+                        ` : slicedItems.map(({ item, originalIndex }) => {
                             const itemTotal = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
                             const isChecked = selectedSet.has(item.id);
                             return `
-                            <div data-filter-brand="${brand.id}" data-select-card-brand="${brand.id}" data-select-card-id="${item.id}" data-item-id="${item.id}"
-                                class="bg-white rounded-2xl border ${isChecked ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200'} p-3.5 shadow-sm space-y-3 ${matches ? '' : 'hidden'}">
-                                <div class="flex items-start gap-2">
-                                    <div class="flex flex-col items-center gap-1.5 pt-1 shrink-0">
+                            <div data-filter-brand="${brand.id}" data-select-row-brand="${brand.id}" data-select-row-id="${item.id}" data-item-id="${item.id}"
+                                class="bg-white md:bg-transparent rounded-2xl md:rounded-none border md:border-0 ${isChecked ? 'border-indigo-400 bg-indigo-50/40' : 'border-slate-200'} p-3.5 md:px-4 md:py-2.5 space-y-3 md:space-y-0 md:grid md:grid-cols-12 md:gap-2.5 md:items-center hover:md:bg-slate-50">
+
+                                <!-- Imp + # -->
+                                <div class="hidden md:flex md:col-span-1 items-center justify-center gap-2">
+                                    <input type="checkbox"
+                                        title="Selecionar produto para impressão separada"
+                                        data-item-select-brand="${brand.id}" data-item-select-id="${item.id}" data-item-id="${item.id}"
+                                        ${isChecked ? 'checked' : ''}
+                                        onchange="toggleItemSelection('${brand.id}', '${item.id}')"
+                                        class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
+                                    <span class="text-xs font-medium text-slate-400">${originalIndex + 1}</span>
+                                </div>
+
+                                <!-- Bloco Superior no Mobile -->
+                                <div class="flex items-start gap-2 md:contents">
+                                    <div class="flex md:hidden flex-col items-center gap-1.5 pt-1 shrink-0">
                                         <input type="checkbox"
                                             title="Selecionar para imprimir"
                                             data-item-select-brand="${brand.id}" data-item-select-id="${item.id}" data-item-id="${item.id}"
@@ -1951,14 +1691,19 @@
                                             ${originalIndex + 1}
                                         </span>
                                     </div>
-                                    <div class="flex-1 space-y-2 min-w-0">
+
+                                    <!-- Nome -->
+                                    <div class="flex-1 md:col-span-3 min-w-0">
                                         <input type="text"
                                             data-item-name="${item.id}"
                                             value="${escapeHtml(item.name)}"
                                             oninput="updateProductField('${brand.id}', '${item.id}', 'name', this.value)"
-                                            placeholder="Nome do produto..."
-                                            class="w-full min-h-[42px] px-3 py-2 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-900 font-semibold">
-                                        <div class="grid grid-cols-2 gap-2">
+                                            onkeydown="handleRowKeydown(event, '${brand.id}')"
+                                            placeholder="Ex: Camiseta Polo M..."
+                                            class="w-full min-h-[42px] md:min-h-0 px-3 py-2 bg-slate-50 md:bg-white focus:bg-white border border-slate-200 rounded-xl md:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-900 md:text-slate-800 font-semibold md:font-medium text-sm">
+
+                                        <!-- Marca e Código juntos apenas no Mobile -->
+                                        <div class="grid grid-cols-2 gap-2 mt-2 md:hidden">
                                             <input type="text"
                                                 data-item-code="${item.id}"
                                                 value="${escapeHtml(item.code)}"
@@ -1973,221 +1718,129 @@
                                                 class="w-full min-h-[40px] px-3 py-1.5 bg-blue-50/60 focus:bg-white border border-blue-200/80 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-blue-900 font-medium text-sm">
                                         </div>
                                     </div>
+
+                                    <!-- Marca (Desktop) -->
+                                    <div class="hidden md:block md:col-span-2">
+                                        <input type="text"
+                                            data-item-brandName="${item.id}"
+                                            value="${escapeHtml(item.brandName || brand.name)}"
+                                            oninput="updateProductField('${brand.id}', '${item.id}', 'brandName', this.value)"
+                                            onkeydown="handleRowKeydown(event, '${brand.id}')"
+                                            placeholder="Marca"
+                                            class="w-full px-2.5 py-2 bg-blue-50/40 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 font-medium text-xs">
+                                    </div>
+
+                                    <!-- Código (Desktop) -->
+                                    <div class="hidden md:block md:col-span-1">
+                                        <input type="text"
+                                            data-item-code="${item.id}"
+                                            value="${escapeHtml(item.code)}"
+                                            oninput="updateProductField('${brand.id}', '${item.id}', 'code', this.value)"
+                                            onkeydown="handleRowKeydown(event, '${brand.id}')"
+                                            placeholder="Cód / Ref"
+                                            class="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 font-mono text-xs">
+                                    </div>
+
+                                    <!-- Remover (Mobile) -->
                                     <button type="button" onclick="removeProductRow('${brand.id}', '${item.id}')" title="Remover produto"
-                                        class="w-10 h-10 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center shrink-0">
+                                        class="md:hidden w-10 h-10 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center shrink-0">
                                         <i class="fa-solid fa-trash"></i>
                                     </button>
                                 </div>
 
-                                <div class="grid grid-cols-12 gap-2 pt-2 border-t border-slate-100 items-center">
-                                    <div class="col-span-5">
-                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1 text-center">Seção</label>
-                                        <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
+                                <!-- Quantidades Seção, Estoque e Total -->
+                                <div class="grid grid-cols-12 gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 items-center md:contents">
+                                    <!-- Seção -->
+                                    <div class="col-span-5 md:col-span-2">
+                                        <label class="md:hidden block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1 text-center">Seção</label>
+                                        <div class="flex items-center justify-center bg-slate-100 md:bg-transparent rounded-xl md:rounded-none p-0.5 md:p-0 border md:border-0 border-slate-200 gap-1">
                                             <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', -1)"
-                                                class="w-9 h-10 rounded-lg bg-white text-slate-700 font-extrabold text-lg shadow-xs active:bg-slate-200 flex items-center justify-center shrink-0">-</button>
+                                                class="w-9 h-10 md:w-7 md:h-8 rounded-lg bg-white md:bg-slate-100 hover:md:bg-slate-200 text-slate-700 md:text-slate-600 font-extrabold md:font-bold text-lg md:text-sm active:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer">-</button>
                                             <input type="number" min="0" inputmode="numeric"
                                                 data-item-sectionQty="${item.id}"
                                                 value="${item.sectionQty}"
                                                 oninput="updateProductField('${brand.id}', '${item.id}', 'sectionQty', this.value)"
                                                 onfocus="this.select()"
-                                                class="w-full text-center bg-transparent font-bold text-slate-900 outline-none">
+                                                onkeydown="handleRowKeydown(event, '${brand.id}')"
+                                                class="w-full md:w-12 text-center py-1.5 bg-transparent md:bg-white border-0 md:border md:border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-bold md:font-semibold text-slate-900 md:text-slate-800 text-sm">
                                             <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', 1)"
-                                                class="w-9 h-10 rounded-lg bg-white text-blue-600 font-extrabold text-lg shadow-xs active:bg-blue-50 flex items-center justify-center shrink-0">+</button>
+                                                class="w-9 h-10 md:w-7 md:h-8 rounded-lg bg-white md:bg-slate-100 hover:md:bg-slate-200 text-blue-600 md:text-slate-600 font-extrabold md:font-bold text-lg md:text-sm active:bg-blue-50 flex items-center justify-center shrink-0 cursor-pointer">+</button>
                                         </div>
                                     </div>
 
-                                    <div class="col-span-5">
-                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1 text-center">Estoque</label>
-                                        <div class="flex items-center bg-slate-100 rounded-xl p-0.5 border border-slate-200">
+                                    <!-- Estoque -->
+                                    <div class="col-span-5 md:col-span-2">
+                                        <label class="md:hidden block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1 text-center">Estoque</label>
+                                        <div class="flex items-center justify-center bg-slate-100 md:bg-transparent rounded-xl md:rounded-none p-0.5 md:p-0 border md:border-0 border-slate-200 gap-1">
                                             <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', -1)"
-                                                class="w-9 h-10 rounded-lg bg-white text-slate-700 font-extrabold text-lg shadow-xs active:bg-slate-200 flex items-center justify-center shrink-0">-</button>
+                                                class="w-9 h-10 md:w-7 md:h-8 rounded-lg bg-white md:bg-slate-100 hover:md:bg-slate-200 text-slate-700 md:text-slate-600 font-extrabold md:font-bold text-lg md:text-sm active:bg-slate-200 flex items-center justify-center shrink-0 cursor-pointer">-</button>
                                             <input type="number" min="0" inputmode="numeric"
                                                 data-item-stockQty="${item.id}"
                                                 value="${item.stockQty}"
                                                 oninput="updateProductField('${brand.id}', '${item.id}', 'stockQty', this.value)"
                                                 onfocus="this.select()"
-                                                class="w-full text-center bg-transparent font-bold text-slate-900 outline-none">
+                                                onkeydown="handleRowKeydown(event, '${brand.id}')"
+                                                class="w-full md:w-12 text-center py-1.5 bg-transparent md:bg-white border-0 md:border md:border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-bold md:font-semibold text-slate-900 md:text-slate-800 text-sm">
                                             <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', 1)"
-                                                class="w-9 h-10 rounded-lg bg-white text-blue-600 font-extrabold text-lg shadow-xs active:bg-blue-50 flex items-center justify-center shrink-0">+</button>
+                                                class="w-9 h-10 md:w-7 md:h-8 rounded-lg bg-white md:bg-slate-100 hover:md:bg-slate-200 text-blue-600 md:text-slate-600 font-extrabold md:font-bold text-lg md:text-sm active:bg-blue-50 flex items-center justify-center shrink-0 cursor-pointer">+</button>
                                         </div>
                                     </div>
 
-                                    <div class="col-span-2 text-center">
-                                        <label class="block text-[10px] font-bold uppercase tracking-wider text-blue-600 mb-1">Total</label>
-                                        <div class="h-[44px] rounded-xl bg-blue-600 text-white font-extrabold text-base flex items-center justify-center shadow-xs">
-                                            <span data-row-total="${item.id}">${itemTotal}</span>
+                                    <!-- Total + Lixeira Desktop -->
+                                    <div class="col-span-2 md:col-span-1 flex items-center justify-center md:justify-between gap-1 md:bg-blue-50/40 md:py-1.5 md:px-2 md:rounded-lg">
+                                        <div class="w-full md:w-auto text-center">
+                                            <label class="md:hidden block text-[10px] font-bold uppercase tracking-wider text-blue-600 mb-1">Total</label>
+                                            <div class="h-[44px] md:h-auto rounded-xl md:rounded-lg bg-blue-600 md:bg-blue-100 text-white md:text-blue-800 font-extrabold md:font-bold text-base md:text-sm flex items-center justify-center md:px-2 md:py-1">
+                                                <span data-row-total="${item.id}">${itemTotal}</span>
+                                            </div>
                                         </div>
+                                        <button type="button" onclick="removeProductRow('${brand.id}', '${item.id}')" title="Remover linha"
+                                            class="hidden md:flex p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer">
+                                            <i class="fa-solid fa-trash text-xs"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
                             `;
                         }).join('')}
 
-                        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-md mt-3">
-                            <div class="flex items-center justify-between text-xs text-slate-400 mb-2.5 pb-2 border-b border-slate-800">
-                                <span class="font-bold uppercase tracking-wider text-slate-200">Soma — ${escapeHtml(brand.name)}</span>
-                                <span data-brand-items-count="${brand.id}">${brand.items.length} ${brand.items.length === 1 ? 'produto' : 'produtos'}</span>
+                        ${hasMoreItems ? `
+                            <div class="p-3 text-center bg-slate-50 border-t border-slate-200">
+                                <button type="button" onclick="loadMoreBrandItems('${brand.id}')"
+                                    class="min-h-[40px] px-5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer">
+                                    <i class="fa-solid fa-chevron-down mr-1.5"></i> Carregar mais produtos (${matchedItems.length - renderLimit} restantes)
+                                </button>
                             </div>
-                            <div class="grid grid-cols-3 gap-2 text-center">
-                                <div class="bg-slate-800/80 rounded-xl p-2">
-                                    <div class="text-[10px] uppercase text-slate-400">Seção</div>
-                                    <div data-brand-sec-total="${brand.id}" class="text-base font-extrabold text-amber-300">${totals.sectionTotal}</div>
+                        ` : ''}
+
+                        <!-- RESUMO DA MARCA -->
+                        <div class="bg-slate-900 text-white rounded-2xl md:rounded-none p-4 md:px-6 md:py-3.5 mt-3 md:mt-0">
+                            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                <div class="flex items-center justify-between md:justify-start md:gap-4 text-xs border-b md:border-0 border-slate-800 pb-2 md:pb-0">
+                                    <span class="font-bold uppercase tracking-wider text-slate-200 text-sm">SOMA TOTAL — ${escapeHtml(brand.name.toUpperCase())}</span>
+                                    <span data-brand-items-count="${brand.id}" class="text-slate-400">${brand.items.length} ${brand.items.length === 1 ? 'produto' : 'produtos'}</span>
                                 </div>
-                                <div class="bg-slate-800/80 rounded-xl p-2">
-                                    <div class="text-[10px] uppercase text-slate-400">Estoque</div>
-                                    <div data-brand-stk-total="${brand.id}" class="text-base font-extrabold text-sky-300">${totals.stockTotal}</div>
-                                </div>
-                                <div class="bg-blue-600 rounded-xl p-2">
-                                    <div class="text-[10px] uppercase text-blue-100">Total Geral</div>
-                                    <div data-brand-grand-total="${brand.id}" class="text-lg font-black text-white">${totals.grandTotal}</div>
+                                <div class="grid grid-cols-3 md:flex md:items-center gap-2 md:gap-4 text-center">
+                                    <div class="bg-slate-800 md:bg-transparent rounded-xl p-2 md:p-0">
+                                        <div class="text-[10px] uppercase text-slate-400">Seção</div>
+                                        <div data-brand-sec-total="${brand.id}" class="text-base font-extrabold md:font-bold text-amber-300">${totals.sectionTotal}</div>
+                                    </div>
+                                    <div class="bg-slate-800 md:bg-transparent rounded-xl p-2 md:p-0">
+                                        <div class="text-[10px] uppercase text-slate-400">Estoque</div>
+                                        <div data-brand-stk-total="${brand.id}" class="text-base font-extrabold md:font-bold text-sky-300">${totals.stockTotal}</div>
+                                    </div>
+                                    <div class="bg-blue-600 rounded-xl p-2 md:px-4 md:py-1.5">
+                                        <div class="text-[10px] uppercase text-blue-100">Soma Geral</div>
+                                        <div data-brand-grand-total="${brand.id}" class="text-lg font-black md:font-extrabold text-white">${totals.grandTotal}</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- VISÃO DESKTOP (>= 768px) -->
-                    <div class="hidden md:block overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-100/70 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
-                                    <th class="py-3.5 px-3 w-12 text-center" title="Selecionar para imprimir">Imp.</th>
-                                    <th class="py-3.5 px-3 w-10 text-center">#</th>
-                                    <th class="py-3.5 px-4 min-w-[190px]">Nome do Produto</th>
-                                    <th class="py-3.5 px-3 min-w-[130px]">Marca</th>
-                                    <th class="py-3.5 px-3 min-w-[120px]">Código</th>
-                                    <th class="py-3.5 px-3 text-center min-w-[145px]">Qtd. na Seção</th>
-                                    <th class="py-3.5 px-3 text-center min-w-[145px]">Qtd. no Estoque</th>
-                                    <th class="py-3.5 px-4 text-center min-w-[95px] bg-blue-50/50 text-blue-900">Total</th>
-                                    <th class="py-3.5 px-3 text-center w-12">Ação</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
-                                ${indexedItems.length === 0 ? `
-                                    <tr>
-                                        <td colspan="9" class="py-8 text-center text-slate-400">
-                                            Nenhum produto nesta marca. Clique em <strong>"+ Adicionar Produto"</strong> abaixo.
-                                        </td>
-                                    </tr>
-                                ` : indexedItems.map(({ item, originalIndex, matches }) => {
-                                    const itemTotal = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
-                                    const isChecked = selectedSet.has(item.id);
-                                    return `
-                                    <tr data-filter-brand="${brand.id}" data-select-card-brand="${brand.id}" data-select-card-id="${item.id}" data-item-id="${item.id}"
-                                        class="hover:bg-slate-50/80 group ${isChecked ? 'bg-indigo-50/40' : ''} ${matches ? '' : 'hidden'}">
-                                        <td class="py-2.5 px-3 text-center">
-                                            <input type="checkbox"
-                                                title="Selecionar produto para impressão separada"
-                                                data-item-select-brand="${brand.id}" data-item-select-id="${item.id}" data-item-id="${item.id}"
-                                                ${isChecked ? 'checked' : ''}
-                                                onchange="toggleItemSelection('${brand.id}', '${item.id}')"
-                                                class="w-4 h-4 rounded accent-indigo-600 cursor-pointer">
-                                        </td>
-                                        <td class="py-2.5 px-3 text-center text-xs font-medium text-slate-400">
-                                            ${originalIndex + 1}
-                                        </td>
-                                        <td class="py-2.5 px-4">
-                                            <input type="text" 
-                                                data-item-name="${item.id}"
-                                                value="${escapeHtml(item.name)}"
-                                                oninput="updateProductField('${brand.id}', '${item.id}', 'name', this.value)"
-                                                onkeydown="handleRowKeydown(event, '${brand.id}')"
-                                                placeholder="Ex: Camiseta Polo M..."
-                                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-800 font-medium">
-                                        </td>
-                                        <td class="py-2.5 px-3">
-                                            <input type="text" 
-                                                data-item-brandName="${item.id}"
-                                                value="${escapeHtml(item.brandName || brand.name)}"
-                                                oninput="updateProductField('${brand.id}', '${item.id}', 'brandName', this.value)"
-                                                onkeydown="handleRowKeydown(event, '${brand.id}')"
-                                                placeholder="Marca"
-                                                class="w-full px-2.5 py-2 bg-blue-50/40 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 font-medium text-xs">
-                                        </td>
-                                        <td class="py-2.5 px-3">
-                                            <input type="text" 
-                                                data-item-code="${item.id}"
-                                                value="${escapeHtml(item.code)}"
-                                                oninput="updateProductField('${brand.id}', '${item.id}', 'code', this.value)"
-                                                onkeydown="handleRowKeydown(event, '${brand.id}')"
-                                                placeholder="Cód / Ref"
-                                                class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-slate-700 font-mono text-sm">
-                                        </td>
-                                        <td class="py-2.5 px-3">
-                                            <div class="flex items-center justify-center gap-1">
-                                                <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', -1)" 
-                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0">-</button>
-                                                <input type="number" min="0" 
-                                                    data-item-sectionQty="${item.id}"
-                                                    value="${item.sectionQty}"
-                                                    oninput="updateProductField('${brand.id}', '${item.id}', 'sectionQty', this.value)"
-                                                    onfocus="this.select()"
-                                                    onkeydown="handleRowKeydown(event, '${brand.id}')"
-                                                    class="w-14 text-center py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-semibold text-slate-800">
-                                                <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'sectionQty', 1)" 
-                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0">+</button>
-                                            </div>
-                                        </td>
-                                        <td class="py-2.5 px-3">
-                                            <div class="flex items-center justify-center gap-1">
-                                                <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', -1)" 
-                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0">-</button>
-                                                <input type="number" min="0" 
-                                                    data-item-stockQty="${item.id}"
-                                                    value="${item.stockQty}"
-                                                    oninput="updateProductField('${brand.id}', '${item.id}', 'stockQty', this.value)"
-                                                    onfocus="this.select()"
-                                                    onkeydown="handleRowKeydown(event, '${brand.id}')"
-                                                    class="w-14 text-center py-2 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-semibold text-slate-800">
-                                                <button type="button" onclick="adjustQuantity('${brand.id}', '${item.id}', 'stockQty', 1)" 
-                                                    class="w-8 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center shrink-0">+</button>
-                                            </div>
-                                        </td>
-                                        <td class="py-2.5 px-4 text-center bg-blue-50/30">
-                                            <span data-row-total="${item.id}" class="inline-block min-w-[2.5rem] px-2.5 py-1 rounded-lg bg-blue-100/80 text-blue-800 font-bold text-sm">
-                                                ${itemTotal}
-                                            </span>
-                                        </td>
-                                        <td class="py-2.5 px-3 text-center">
-                                            <button type="button" onclick="removeProductRow('${brand.id}', '${item.id}')" title="Remover linha"
-                                                class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                    `;
-                                }).join('')}
-                            </tbody>
-                            <tfoot>
-                                <tr class="bg-slate-900 text-white font-semibold text-sm">
-                                    <td colspan="5" class="py-3.5 px-4">
-                                        <div class="flex items-center justify-between">
-                                            <span>SOMA TOTAL — ${escapeHtml(brand.name.toUpperCase())}</span>
-                                            <span data-brand-items-count="${brand.id}" class="text-xs font-normal text-slate-400">
-                                                ${brand.items.length} ${brand.items.length === 1 ? 'produto' : 'produtos'}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="py-3.5 px-3 text-center">
-                                        <div class="text-[10px] uppercase text-slate-400 font-normal">Total Seção</div>
-                                        <span data-brand-sec-total="${brand.id}" class="text-base font-bold text-amber-300">${totals.sectionTotal}</span>
-                                    </td>
-                                    <td class="py-3.5 px-3 text-center">
-                                        <div class="text-[10px] uppercase text-slate-400 font-normal">Total Estoque</div>
-                                        <span data-brand-stk-total="${brand.id}" class="text-base font-bold text-sky-300">${totals.stockTotal}</span>
-                                    </td>
-                                    <td class="py-3.5 px-4 text-center bg-blue-600">
-                                        <div class="text-[10px] uppercase text-blue-100 font-normal">Soma Geral</div>
-                                        <span data-brand-grand-total="${brand.id}" class="text-lg font-extrabold text-white">${totals.grandTotal}</span>
-                                    </td>
-                                    <td class="py-3.5 px-3"></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-
-                    <div class="bg-slate-50 px-4 sm:px-6 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="bg-slate-50 px-4 sm:px-6 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 rounded-b-2xl">
                         <button type="button" onclick="addProductRow('${brand.id}', true)" 
-                            class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-sm cursor-pointer">
+                            class="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
                             <i class="fa-solid fa-plus"></i>
                             <span>Adicionar Produto</span>
                         </button>
@@ -2207,211 +1860,6 @@
             }
         };
 
-        // =========================================================================
-        // ABA CHECAR PREÇOS (POR CÓDIGO E POR NOME)
-        // =========================================================================
-        function getAllFlatProducts() {
-            const list = [];
-            appState.brands.forEach(brand => {
-                brand.items.forEach(item => {
-                    list.push({
-                        brandId: brand.id,
-                        tabBrandName: brand.name,
-                        item
-                    });
-                });
-            });
-            return list;
-        }
-
-        function formatBRL(val) {
-            const num = Number(val) || 0;
-            return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        window.clearPriceFilters = function() {
-            const codeEl = document.getElementById('price-check-code');
-            const nameEl = document.getElementById('price-check-name');
-            if (codeEl) codeEl.value = '';
-            if (nameEl) nameEl.value = '';
-            filterPriceCheckerDOM();
-        };
-
-        window.updateProductPrice = function(brandId, itemId, rawValue) {
-            updateProductField(brandId, itemId, 'price', rawValue);
-            const brand = appState.brands.find(b => b.id === brandId);
-            const item = brand ? brand.items.find(i => i.id === itemId) : null;
-            if (item) {
-                const formattedEls = document.querySelectorAll(`[data-price-formatted="${itemId}"]`);
-                const formatted = formatBRL(item.price);
-                for (let i = 0; i < formattedEls.length; i++) {
-                    formattedEls[i].textContent = formatted;
-                }
-            }
-        };
-
-        window.filterPriceCheckerDOM = function() {
-            const spotlightBox = document.getElementById('price-spotlight-box');
-            if (!spotlightBox) return;
-
-            const codeQuery = (document.getElementById('price-check-code')?.value || '').trim().toLowerCase();
-            const nameQuery = (document.getElementById('price-check-name')?.value || '').trim().toLowerCase();
-
-            const allProducts = getAllFlatProducts();
-            const matchingIds = new Set();
-            let firstMatch = null;
-
-            for (let i = 0; i < allProducts.length; i++) {
-                const entry = allProducts[i];
-                const { tabBrandName, item } = entry;
-                const itemCode = (item.code || '').toLowerCase();
-                const itemName = (item.name || '').toLowerCase();
-                const itemBrand = (item.brandName || tabBrandName || '').toLowerCase();
-
-                const matchesCode = !codeQuery || itemCode.includes(codeQuery);
-                const matchesName = !nameQuery || itemName.includes(nameQuery) || itemBrand.includes(nameQuery);
-                if (matchesCode && matchesName) {
-                    matchingIds.add(item.id);
-                    if (!firstMatch) firstMatch = entry;
-                }
-            }
-
-            const rows = document.querySelectorAll('[data-price-row-id]');
-            for (let i = 0; i < rows.length; i++) {
-                const row = rows[i];
-                const id = row.getAttribute('data-price-row-id');
-                row.classList.toggle('hidden', !matchingIds.has(id));
-            }
-
-            if ((codeQuery || nameQuery) && firstMatch) {
-                const top = firstMatch;
-                const displayBrand = top.item.brandName || top.tabBrandName;
-                spotlightBox.classList.remove('hidden');
-                spotlightBox.innerHTML = `
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="space-y-0.5">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                                <i class="fa-solid fa-circle-check mr-1"></i> ${matchingIds.size} ${matchingIds.size === 1 ? 'produto encontrado' : 'produtos encontrados'} — Destaque
-                            </span>
-                            <div class="text-lg font-extrabold text-slate-900">${escapeHtml(top.item.name || '(Sem nome)')}</div>
-                            <div class="text-xs text-slate-600 flex flex-wrap gap-3">
-                                <span><strong>Código:</strong> <span class="font-mono">${escapeHtml(top.item.code || '-')}</span></span>
-                                <span><strong>Marca:</strong> ${escapeHtml(displayBrand)}</span>
-                                <span><strong>Qtd. Total:</strong> ${(Number(top.item.sectionQty) || 0) + (Number(top.item.stockQty) || 0)}</span>
-                            </div>
-                        </div>
-                        <div class="text-left sm:text-right bg-white px-4 py-2.5 rounded-xl border border-emerald-200 shrink-0">
-                            <div class="text-[11px] font-bold uppercase text-slate-400">Preço Atual</div>
-                            <div data-price-formatted="${top.item.id}" class="text-2xl font-black text-emerald-700">${formatBRL(top.item.price)}</div>
-                        </div>
-                    </div>
-                `;
-            } else if ((codeQuery || nameQuery) && matchingIds.size === 0) {
-                spotlightBox.classList.remove('hidden');
-                spotlightBox.innerHTML = `
-                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-800 flex items-center gap-2.5">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
-                        <span>Nenhum produto encontrado para essa pesquisa de código/nome.</span>
-                    </div>
-                `;
-            } else {
-                spotlightBox.classList.add('hidden');
-                spotlightBox.innerHTML = '';
-            }
-        };
-
-        window.renderPriceChecker = function() {
-            const resultsContainer = document.getElementById('price-checker-results');
-            if (!resultsContainer) return;
-
-            const allProducts = getAllFlatProducts();
-            if (allProducts.length === 0) {
-                resultsContainer.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-400 text-sm">
-                        Nenhum produto disponível para exibir.
-                    </div>
-                `;
-                filterPriceCheckerDOM();
-                return;
-            }
-
-            resultsContainer.innerHTML = `
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                    <div class="block md:hidden p-3 space-y-2.5 bg-slate-50/40">
-                        ${allProducts.map(({ brandId, tabBrandName, item }) => {
-                            const displayBrand = item.brandName || tabBrandName;
-                            return `
-                            <div data-price-row-id="${item.id}" class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-xs space-y-2.5">
-                                <div class="flex items-start justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <div class="font-bold text-slate-900 truncate">${escapeHtml(item.name || '(Sem nome)')}</div>
-                                        <div class="text-xs text-slate-500 flex flex-wrap gap-2 mt-0.5">
-                                            <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(item.code || 'Sem código')}</span>
-                                            <span class="text-blue-700 font-semibold">${escapeHtml(displayBrand)}</span>
-                                        </div>
-                                    </div>
-                                    <span data-price-formatted="${item.id}" class="text-base font-extrabold text-emerald-700 shrink-0">
-                                        ${formatBRL(item.price)}
-                                    </span>
-                                </div>
-                                <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
-                                    <label class="text-xs font-semibold text-slate-500 shrink-0">Preço (R$):</label>
-                                    <input type="number" step="0.01" min="0" inputmode="decimal"
-                                        data-item-price="${item.id}"
-                                        value="${Number(item.price) || 0}"
-                                        oninput="updateProductPrice('${brandId}', '${item.id}', this.value)"
-                                        onfocus="this.select()"
-                                        class="w-full min-h-[40px] px-3 py-1.5 bg-slate-50 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-900">
-                                </div>
-                            </div>
-                            `;
-                        }).join('')}
-                    </div>
-
-                    <div class="hidden md:block overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-100/80 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-600">
-                                    <th class="py-3.5 px-4">Código</th>
-                                    <th class="py-3.5 px-4">Nome do Produto</th>
-                                    <th class="py-3.5 px-4">Marca</th>
-                                    <th class="py-3.5 px-4 text-center">Qtd. Total</th>
-                                    <th class="py-3.5 px-4 w-44">Preço (R$)</th>
-                                    <th class="py-3.5 px-4 text-right">Preço Formatado</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
-                                ${allProducts.map(({ brandId, tabBrandName, item }) => {
-                                    const displayBrand = item.brandName || tabBrandName;
-                                    const totalQty = (Number(item.sectionQty) || 0) + (Number(item.stockQty) || 0);
-                                    return `
-                                    <tr data-price-row-id="${item.id}" class="hover:bg-emerald-50/30">
-                                        <td class="py-3 px-4 font-mono font-semibold text-slate-700">${escapeHtml(item.code || '-')}</td>
-                                        <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(item.name || '(Sem nome)')}</td>
-                                        <td class="py-3 px-4 text-blue-700 font-medium">${escapeHtml(displayBrand)}</td>
-                                        <td class="py-3 px-4 text-center font-semibold text-slate-600">${totalQty}</td>
-                                        <td class="py-3 px-4">
-                                            <input type="number" step="0.01" min="0"
-                                                data-item-price="${item.id}"
-                                                value="${Number(item.price) || 0}"
-                                                oninput="updateProductPrice('${brandId}', '${item.id}', this.value)"
-                                                onfocus="this.select()"
-                                                class="w-32 px-3 py-1.5 bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold text-slate-900">
-                                        </td>
-                                        <td class="py-3 px-4 text-right font-extrabold text-emerald-700">
-                                            <span data-price-formatted="${item.id}">${formatBRL(item.price)}</span>
-                                        </td>
-                                    </tr>
-                                    `;
-                                }).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            `;
-            filterPriceCheckerDOM();
-        };
-
         function updateGlobalFooter() {
             const footerEl = document.getElementById('global-summary-footer');
             if (!footerEl) return;
@@ -2423,16 +1871,13 @@
             for (let i = 0; i < appState.brands.length; i++) {
                 const b = appState.brands[i];
                 totalItems += b.items.length;
-                const t = calculateBrandTotals(b);
-                grandTotalUnits += t.grandTotal;
+                grandTotalUnits += calculateBrandTotals(b).grandTotal;
             }
 
             footerEl.textContent = `Resumo Geral: ${totalBrands} marca(s) • ${totalItems} produto(s) • ${grandTotalUnits} unidades`;
         }
 
-        // =========================================================================
-        // GERAÇÃO DE PDF PARA IMPRESSÃO (COM LOGO DO HEADER)
-        // =========================================================================
+        // PDF COM LOGO NO TOPO
         function formatDateBR(isoDate) {
             if (!isoDate) return '';
             const parts = isoDate.split('-');
@@ -2450,16 +1895,14 @@
                 try {
                     const imgProps = doc.getImageProperties(pdfLogoDataUrl);
                     const maxLogoHeight = 18;
-                    const maxLogoWidth = 45;
+                    const maxLogoWidth = 44;
                     let logoW = imgProps.width || 40;
                     let logoH = imgProps.height || 18;
-
                     const ratio = Math.min(maxLogoWidth / logoW, maxLogoHeight / logoH);
-                    logoW = logoW * ratio;
-                    logoH = logoH * ratio;
+                    logoW *= ratio;
+                    logoH *= ratio;
 
                     doc.addImage(pdfLogoDataUrl, 'PNG', margin, currentY, logoW, logoH);
-                    
                     const textStartX = margin + logoW + 6;
                     doc.setFont('helvetica', 'bold');
                     doc.setFontSize(14);
@@ -2470,7 +1913,6 @@
                     doc.setFontSize(9.5);
                     doc.setTextColor(100, 116, 139);
                     doc.text(`Data da Contagem: ${formatDateBR(appState.countDate)}${subtitleLabel ? ' • ' + subtitleLabel : ''}`, textStartX, currentY + 12);
-                    
                     currentY += Math.max(logoH, 16) + 6;
                 } catch (err) {
                     console.warn('Erro ao inserir logo no PDF:', err);
@@ -2495,7 +1937,6 @@
 
             doc.setFillColor(241, 245, 249);
             doc.roundedRect(margin, currentY - 4, pageWidth - (margin * 2), 11, 2, 2, 'F');
-            
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(12);
             doc.setTextColor(30, 58, 138);
@@ -2505,7 +1946,6 @@
             doc.setFontSize(9);
             doc.setTextColor(100, 116, 139);
             doc.text(`Página ${pageNumber} de ${totalPages}`, pageWidth - margin - 3, currentY + 3, { align: 'right' });
-
             currentY += 11;
 
             let sectionTotal = 0;
@@ -2516,62 +1956,22 @@
                 const stk = Number(item.stockQty) || 0;
                 sectionTotal += sec;
                 stockTotal += stk;
-                const tot = sec + stk;
-                const itemBrand = item.brandName || brand.name;
-                return [
-                    index + 1,
-                    item.name || '(Sem nome)',
-                    itemBrand,
-                    item.code || '-',
-                    sec,
-                    stk,
-                    tot
-                ];
+                return [index + 1, item.name || '(Sem nome)', item.brandName || brand.name, item.code || '-', sec, stk, sec + stk];
             });
 
             if (tableBody.length === 0) {
                 tableBody.push(['-', 'Nenhum produto listado', brand.name, '-', 0, 0, 0]);
             }
 
-            const grandTotal = sectionTotal + stockTotal;
-
             doc.autoTable({
                 startY: currentY,
                 margin: { left: margin, right: margin },
-                head: [[
-                    '#',
-                    'Nome do Produto',
-                    'Marca',
-                    'Código',
-                    'Qtd. Seção',
-                    'Qtd. Estoque',
-                    'Total'
-                ]],
+                head: [['#', 'Nome do Produto', 'Marca', 'Código', 'Qtd. Seção', 'Qtd. Estoque', 'Total']],
                 body: tableBody,
-                foot: [[
-                    '',
-                    `SOMA TOTAL (${itemsToRender.length} ${itemsToRender.length === 1 ? 'item' : 'itens'})`,
-                    '',
-                    '',
-                    sectionTotal,
-                    stockTotal,
-                    grandTotal
-                ]],
+                foot: [['', `SOMA TOTAL (${itemsToRender.length} ${itemsToRender.length === 1 ? 'item' : 'itens'})`, '', '', sectionTotal, stockTotal, sectionTotal + stockTotal]],
                 theme: 'grid',
-                styles: {
-                    font: 'helvetica',
-                    fontSize: 9,
-                    cellPadding: 2.8,
-                    textColor: [30, 41, 59],
-                    lineColor: [203, 213, 225],
-                    lineWidth: 0.2
-                },
-                headStyles: {
-                    fillColor: [30, 41, 59],
-                    textColor: [255, 255, 255],
-                    fontStyle: 'bold',
-                    halign: 'left'
-                },
+                styles: { font: 'helvetica', fontSize: 9, cellPadding: 2.8, textColor: [30, 41, 59], lineColor: [203, 213, 225], lineWidth: 0.2 },
+                headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'left' },
                 columnStyles: {
                     0: { halign: 'center', cellWidth: 9 },
                     1: { halign: 'left' },
@@ -2581,12 +1981,7 @@
                     5: { halign: 'center', cellWidth: 24 },
                     6: { halign: 'center', cellWidth: 20, fontStyle: 'bold', fillColor: [239, 246, 255] }
                 },
-                footStyles: {
-                    fillColor: [15, 23, 42],
-                    textColor: [255, 255, 255],
-                    fontStyle: 'bold',
-                    fontSize: 9.5
-                },
+                footStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9.5 },
                 didParseCell: function(data) {
                     if ((data.section === 'head' || data.section === 'foot') && data.column.index >= 4) {
                         data.cell.styles.halign = 'center';
@@ -2611,53 +2006,42 @@
             }
         }
 
-        window.generateSingleBrandPDF = function(brandId) {
+        window.generateSingleBrandPDF = async function(brandId) {
+            closeAllPrintMenus();
             const brand = appState.brands.find(b => b.id === brandId);
             if (!brand) return;
-
             try {
+                const pdfLogo = await resolvePDFLogo();
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                const pdfLogo = getPDFLogoDataUrl();
-
                 renderBrandPageInPDF(doc, brand, 1, 1, null, '', pdfLogo);
-
                 const safeBrandName = brand.name.replace(/[^a-zA-Z0-9À-ÿ_-]/g, '_');
-                const fileName = `Estoque_${safeBrandName}_${appState.countDate || 'contagem'}.pdf`;
-                doc.save(fileName);
+                doc.save(`Estoque_${safeBrandName}_${appState.countDate || 'contagem'}.pdf`);
                 showToast(`PDF da marca "${brand.name}" baixado!`, 'success');
             } catch (error) {
                 console.error(error);
-                showToast('Erro ao gerar o PDF. Tente novamente.', 'error');
+                showToast('Erro ao gerar o PDF.', 'error');
             }
         };
 
-        window.generateSelectedBrandPDF = function(brandId) {
+        window.generateSelectedBrandPDF = async function(brandId) {
+            closeAllPrintMenus();
             const brand = appState.brands.find(b => b.id === brandId);
             if (!brand) return;
-
             const selectedSet = getSelectedSet(brandId);
             if (!selectedSet || selectedSet.size === 0) {
                 showToast('Selecione ao menos um produto para imprimir separadamente.', 'error');
                 return;
             }
-
             const chosenItems = brand.items.filter(item => selectedSet.has(item.id));
-            if (chosenItems.length === 0) {
-                showToast('Nenhum produto selecionado encontrado.', 'error');
-                return;
-            }
-
+            if (!chosenItems.length) return;
             try {
+                const pdfLogo = await resolvePDFLogo();
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                const pdfLogo = getPDFLogoDataUrl();
-
                 renderBrandPageInPDF(doc, brand, 1, 1, chosenItems, 'Itens Selecionados', pdfLogo);
-
                 const safeBrandName = brand.name.replace(/[^a-zA-Z0-9À-ÿ_-]/g, '_');
-                const fileName = `Estoque_Selecionados_${safeBrandName}_${appState.countDate || 'contagem'}.pdf`;
-                doc.save(fileName);
+                doc.save(`Estoque_Selecionados_${safeBrandName}_${appState.countDate || 'contagem'}.pdf`);
                 showToast(`PDF com ${chosenItems.length} item(ns) selecionado(s) gerado!`, 'success');
             } catch (error) {
                 console.error(error);
@@ -2665,28 +2049,22 @@
             }
         };
 
-        window.generateAllBrandsPDF = function() {
+        window.generateAllBrandsPDF = async function() {
             if (appState.brands.length === 0) {
                 showToast('Adicione pelo menos uma marca antes de gerar o PDF.', 'error');
                 return;
             }
-
             try {
+                const pdfLogo = await resolvePDFLogo();
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
                 const totalPages = appState.brands.length;
-                const pdfLogo = getPDFLogoDataUrl();
-
                 appState.brands.forEach((brand, index) => {
-                    if (index > 0) {
-                        doc.addPage();
-                    }
+                    if (index > 0) doc.addPage();
                     renderBrandPageInPDF(doc, brand, index + 1, totalPages, null, '', pdfLogo);
                 });
-
                 const safeStoreName = (appState.storeName || 'Loja').replace(/[^a-zA-Z0-9À-ÿ_-]/g, '_');
-                const fileName = `Estoque_Completo_${safeStoreName}_${appState.countDate || 'contagem'}.pdf`;
-                doc.save(fileName);
+                doc.save(`Estoque_Completo_${safeStoreName}_${appState.countDate || 'contagem'}.pdf`);
                 showToast(`PDF Completo gerado (${totalPages} página${totalPages > 1 ? 's' : ''})!`, 'success');
             } catch (error) {
                 console.error(error);
@@ -2694,12 +2072,9 @@
             }
         };
 
-        // =========================================================================
-        // FERRAMENTAS EXTRAS: BACKUP JSON E LIMPEZA
-        // =========================================================================
+        // BACKUP E LIMPEZA
         window.toggleToolsMenu = function() {
-            const menu = document.getElementById('tools-menu');
-            menu.classList.toggle('hidden');
+            document.getElementById('tools-menu').classList.toggle('hidden');
         };
 
         window.exportBackupJSON = function() {
@@ -2724,7 +2099,6 @@
             toggleToolsMenu();
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
@@ -2786,6 +2160,7 @@
                     appState.activeBrandId = null;
                     searchFilterByBrand = {};
                     selectedItemsByBrand = {};
+                    renderLimitByBrand = {};
                     saveStateToFirebase();
                     renderAll();
                     showToast('Sistema limpo.', 'info');
@@ -2793,9 +2168,6 @@
             });
         };
 
-        // =========================================================================
-        // UTILITÁRIOS DE UI (MODAL, TOAST E ESCAPE HTML)
-        // =========================================================================
         function openModal({ title, message, icon, iconBg, confirmText, confirmColor, showInput = false, inputValue = '', onConfirm }) {
             const modal = document.getElementById('custom-modal');
             const titleEl = document.getElementById('modal-title');
@@ -2812,7 +2184,7 @@
             iconEl.className = `fa-solid ${icon}`;
             iconBgEl.className = `w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${iconBg}`;
             confirmBtn.textContent = confirmText;
-            confirmBtn.className = `w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-white shadow-sm transition-colors ${confirmColor}`;
+            confirmBtn.className = `w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-colors ${confirmColor}`;
 
             if (showInput) {
                 inputContainer.classList.remove('hidden');
@@ -2825,10 +2197,7 @@
             modal.classList.add('flex');
 
             if (showInput) {
-                setTimeout(() => {
-                    inputEl.focus();
-                    inputEl.select();
-                }, 50);
+                setTimeout(() => { inputEl.focus(); inputEl.select(); }, 50);
             }
 
             const close = () => {
@@ -2849,29 +2218,24 @@
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            
             const styles = {
                 success: 'bg-slate-900 text-white border-l-4 border-emerald-500',
                 error: 'bg-slate-900 text-white border-l-4 border-red-500',
                 info: 'bg-slate-900 text-white border-l-4 border-blue-500'
             };
-
             const icons = {
                 success: 'fa-circle-check text-emerald-400',
                 error: 'fa-circle-exclamation text-red-400',
                 info: 'fa-circle-info text-blue-400'
             };
-
             toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${styles[type] || styles.info}`;
             toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
-            
             container.appendChild(toast);
-
             setTimeout(() => {
                 toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.25s ease';
-                setTimeout(() => toast.remove(), 250);
-            }, 2800);
+                toast.style.transition = 'opacity 0.2s ease';
+                setTimeout(() => toast.remove(), 200);
+            }, 2500);
         }
 
         function escapeHtml(text) {
@@ -2886,3 +2250,6 @@
     </script>
 </body>
 </html>
+```[cite: 2]
+
+Se notar qualquer outro detalhe ou quiser adicionar mais algum recurso, me avise!
